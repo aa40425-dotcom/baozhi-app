@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="寶至" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.JPEG?v=170" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.JPEG?v=172" />
   <title>寶至 Couple App</title>
   <style>
     :root{
@@ -110,9 +110,11 @@
     .wish-text{flex:1;font-size:14px;word-break:break-word}.wish-text.done{text-decoration:line-through;color:var(--soft)}
     .auth-tabs{display:flex;gap:8px;margin-bottom:12px}
     .upd-list{margin:0 0 14px;padding-left:18px;font-size:14px;line-height:1.7}
+    #errBanner{display:none;position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#5E2626;color:#FFF;padding:10px 12px;border-radius:10px;font-size:12px;word-break:break-all}
   </style>
 </head>
 <body>
+<div id="errBanner"></div>
 <div id="app">
   <section id="p-anni" class="page active">
     <div class="hdr"><h1>紀念日</h1><button class="btn" id="addAnni">+ 新增</button></div>
@@ -207,13 +209,17 @@
 <div class="mask" id="mask"><div class="box" id="box"></div></div>
 
 <script>
+window.onerror=function(msg,src,line){
+  const b=document.getElementById("errBanner");
+  if(b){b.style.display="block";b.textContent=`JS 錯誤：${msg} (行 ${line})`;}
+};
 (()=>{
-const APP_VERSION="1.7.0";
+const APP_VERSION="1.7.2";
 const CHANGELOG=[
-  "更換為黑金「寶至」桌面圖示（apple-touch-icon.JPEG）",
-  "延續真實生日年數計算、公園碰撞繞道與雙人備份匯出匯入"
+  "桌面圖示改為引用 apple-touch-icon.JPEG",
+  "維持啟動防呆、紀念日 SVG Icon 與公園碰撞繞道"
 ];
-const KEY="baozhi_v7",USERS_KEY="baozhi_users_v1",VER_KEY="baozhi_seen_version";
+const KEY="baozhi_v7_2",USERS_KEY="baozhi_users_v1",VER_KEY="baozhi_seen_version";
 
 const ANNI_ICONS={
   heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-8.8-8.9C1.8 7.6 3.9 4.5 7.2 4.5c2 0 3.5 1.1 4.8 2.6 1.3-1.5 2.8-2.6 4.8-2.6 3.3 0 5.4 3.1 4 6.6C19 15.6 12 20 12 20z"/></svg>',
@@ -254,12 +260,24 @@ const def={
   wishes:{me:[{id:1,text:"去福岡吃水炊鍋",done:false}],partner:[{id:2,text:"買新主機",done:false}]},
   logs:[`${dateStr()} 寶至已啟用`]
 };
-let st=Object.assign(structuredClone(def),JSON.parse(localStorage.getItem(KEY)||"{}"));
+const cloneDef=()=>JSON.parse(JSON.stringify(def));
+
+let savedRaw={};
+try{savedRaw=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch{savedRaw={};}
+let st=Object.assign(cloneDef(),savedRaw);
+st.player=Object.assign(cloneDef().player,savedRaw.player||{});
+st.partner=Object.assign(cloneDef().partner,savedRaw.partner||{});
+st.wishes=Object.assign(cloneDef().wishes,savedRaw.wishes||{});
+if(!Array.isArray(st.anni))st.anni=cloneDef().anni;
+if(!Array.isArray(st.logs))st.logs=cloneDef().logs;
+
 const save=()=>{
-  localStorage.setItem(KEY,JSON.stringify(st));
+  try{localStorage.setItem(KEY,JSON.stringify(st));}catch{}
   if(st.account){
-    const users=JSON.parse(localStorage.getItem(USERS_KEY)||"{}");
-    if(users[st.account]){users[st.account].state=st;localStorage.setItem(USERS_KEY,JSON.stringify(users))}
+    try{
+      const users=JSON.parse(localStorage.getItem(USERS_KEY)||"{}");
+      if(users[st.account]){users[st.account].state=st;localStorage.setItem(USERS_KEY,JSON.stringify(users));}
+    }catch{}
   }
 };
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
@@ -275,8 +293,11 @@ function closeM(){
 mask.onclick=e=>{if(e.target===mask)closeM()};
 
 async function hashPass(pw){
-  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(pw));
-  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  if(window.crypto&&crypto.subtle){
+    const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(pw));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  return "plain_"+btoa(unescape(encodeURIComponent(pw)));
 }
 
 let audioCtx=null,bgmTimer=null,bgmOn=true,noteIdx=0;
@@ -287,7 +308,9 @@ const svgOff='<svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d
 function updateBgmUI(){bgmBtn.innerHTML=bgmOn?svgOn:svgOff;bgmBtn.classList.toggle("muted",!bgmOn)}
 function startBgmLoop(){
   if(bgmTimer)return;
-  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  if(!audioCtx)audioCtx=new AC();
   if(audioCtx.state==="suspended")audioCtx.resume();
   const tick=()=>{
     if(!bgmOn||!audioCtx)return;
@@ -346,14 +369,14 @@ function openAuth(mode="register"){
     const pHash=await hashPass(pw);
     if(mode==="login"){
       if(!users[acc]||users[acc].passHash!==pHash)return alert("帳號或密碼錯誤");
-      st=Object.assign(structuredClone(def),users[acc].state);
+      st=Object.assign(cloneDef(),users[acc].state);
       st.account=acc;st.registered=true;
       mask.dataset.lock="";save();renderAll();closeM();return;
     }
     if(users[acc])return alert("此帳號已存在，請改用登入");
     const name=document.getElementById("rName").value.trim(),birth=document.getElementById("rBirth").value,gender=document.getElementById("rGender").value;
     if(!name||!birth)return alert("請填寫名稱與生日");
-    st=structuredClone(def);
+    st=cloneDef();
     st.registered=true;st.account=acc;
     st.player.name=name;st.player.birthday=birth;st.player.gender=gender;st.player.outfit="initial";
     const bTitle=`${name}的生日`;
@@ -370,7 +393,7 @@ function renderAnni(){
   const wrap=document.getElementById("anniList");wrap.innerHTML="";
   const t=new Date();t.setHours(0,0,0,0);
   [...st.anni].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)).forEach(a=>{
-    const diffMs=t-new Date(a.date+"T00:00:00");
+    const diffMs=t-new Date((a.date||"2024-01-01")+"T00:00:00");
     const d=Math.max(0,Math.floor(diffMs/864e5));
     const y=Math.floor(d/365),rem=d%365;
     const sub=`${y} 年又 ${rem} 天`;
@@ -380,7 +403,7 @@ function renderAnni(){
       <div class="card ${a.pin?"pinned":""}">
         <div class="anni-left">
           <div class="anni-ico">${icoSvg}</div>
-          <div><b>${a.pin?"[置頂] ":""}${esc(a.title)}</b><div style="font-size:12px;color:var(--soft);margin-top:2px">${a.date}</div></div>
+          <div><b>${a.pin?"[置頂] ":""}${esc(a.title)}</b><div style="font-size:12px;color:var(--soft);margin-top:2px">${esc(a.date)}</div></div>
         </div>
         <div class="days"><div class="days-main">第 ${d} 天</div><div class="days-sub">${sub}</div></div>
       </div>`;
@@ -482,7 +505,7 @@ document.getElementById("spotMirror").onclick=()=>{
   };draw();
 };
 document.getElementById("spotTable").onclick=()=>{st.player.sit=!st.player.sit;if(st.player.sit){st.player.x=62;st.player.y=74;st.player.face="right"}save();renderP()};
-document.getElementById("spotBoard").onclick=()=>{openM(`<h3>公告欄</h3><p style="font-size:14px;line-height:1.6">目前版本 v${APP_VERSION}，已更新黑金桌面圖示。</p><div style="text-align:right"><button class="btn" id="bc">關閉</button></div>`);document.getElementById("bc").onclick=closeM};
+document.getElementById("spotBoard").onclick=()=>{openM(`<h3>公告欄</h3><p style="font-size:14px;line-height:1.6">目前版本 v${APP_VERSION}，已更新黑金桌面圖示（.JPEG）。</p><div style="text-align:right"><button class="btn" id="bc">關閉</button></div>`);document.getElementById("bc").onclick=closeM};
 document.getElementById("spotFountain").onclick=()=>{
   let tab="me";
   const drawW=()=>{
@@ -525,4 +548,50 @@ joy.onpointerup=joy.onpointercancel=()=>{jA=false;vec={x:0,y:0};knob.style.trans
   requestAnimationFrame(loop);
 })();
 
-function renderLogs(){document.getElementById("logList").innerHTML=st.logs.map(
+function renderLogs(){document.getElementById("logList").innerHTML=st.logs.map(x=>`<div>${esc(x)}</div>`).join("")}
+function renderProfile(){
+  const p=st.player;
+  document.getElementById("profImg").src=outfitSrc(p.gender,p.outfit);
+  const outfitName=((OUTFITS[p.gender]||OUTFITS.girl).find(o=>o[0]===p.outfit)||["","初始白背心"])[1];
+  document.getElementById("profileDetails").innerHTML=`<div class="profile-row"><span>帳號</span><b>${esc(st.account||"未設定")}</b></div><div class="profile-row"><span>名稱</span><b>${esc(p.name)}</b></div><div class="profile-row"><span>目前穿搭</span><b>${esc(outfitName)}</b></div><div class="profile-row"><span>性別</span><b>${p.gender==="girl"?"女生":"男生"}</b></div><div class="profile-row"><span>生日</span><b>${esc(p.birthday||"未設定")}</b></div>`;
+}
+document.getElementById("editProfileBtn").onclick=()=>{
+  const p=st.player;
+  openM(`<h3>編輯個人資料</h3><label style="font-size:12px;color:var(--soft)">名稱</label><input id="epName" value="${esc(p.name)}"><label style="font-size:12px;color:var(--soft)">性別（同步公園角色性別）</label><select id="epGender"><option value="girl" ${p.gender==="girl"?"selected":""}>女生</option><option value="boy" ${p.gender==="boy"?"selected":""}>男生</option></select><label style="font-size:12px;color:var(--soft)">生日</label><input id="epBirth" type="date" value="${esc(p.birthday||"1998-07-16")}"><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-soft" id="epC">取消</button><button class="btn" id="epS">儲存</button></div>`);
+  document.getElementById("epC").onclick=closeM;
+  document.getElementById("epS").onclick=()=>{
+    const name=document.getElementById("epName").value.trim()||p.name,gender=document.getElementById("epGender").value,birth=document.getElementById("epBirth").value,changed=gender!==p.gender;
+    p.name=name;p.gender=gender;p.birthday=birth;if(changed)p.outfit="initial";
+    save();renderP();renderProfile();closeM();
+  };
+};
+document.getElementById("exportBtn").onclick=()=>{
+  const blob=new Blob([JSON.stringify(st,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`baozhi-backup-${dateStr().replace(/\//g,"-")}.json`;a.click();
+};
+document.getElementById("importBtn").onclick=()=>{
+  openM(`<h3>匯入備份</h3><textarea id="impBox" placeholder="貼上備份 JSON 內容"></textarea><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-soft" id="ic">取消</button><button class="btn" id="is">還原</button></div>`);
+  document.getElementById("ic").onclick=closeM;
+  document.getElementById("is").onclick=()=>{
+    try{const parsed=JSON.parse(document.getElementById("impBox").value);st=Object.assign(cloneDef(),parsed);save();renderAll();closeM()}
+    catch{alert("JSON 格式不正確")}
+  };
+};
+document.getElementById("switchAccBtn").onclick=()=>openAuth("login");
+
+function renderAll(){renderAnni();renderW();renderP();renderLogs();renderProfile()}
+renderAll();
+
+const seenVer=localStorage.getItem(VER_KEY);
+if(seenVer!==APP_VERSION){
+  modalQueue.push(()=>{openM(`<h3>版本更新 v${APP_VERSION}</h3><ul class="upd-list">${CHANGELOG.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button class="btn" id="updOk" style="width:100%">知道了</button>`);document.getElementById("updOk").onclick=()=>{localStorage.setItem(VER_KEY,APP_VERSION);closeM()}});
+}
+if(!st.registered){
+  openAuth("register");
+}else if(modalQueue.length){
+  const fn=modalQueue.shift();fn();
+}
+})();
+</script>
+</body>
+</html>
