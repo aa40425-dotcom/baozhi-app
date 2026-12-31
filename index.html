@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="寶至" />
+  <title>寶至 Couple App</title>
+  <style>
+    :root{--bg:#FAF3EB;--card:#FFF;--primary:#C49A74;--dark:#A67B55;--text:#4A382A;--soft:#8C735B;--border:#EADCCF;--nav:64px}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+    input,textarea,select{user-select:text}
+    html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;background:var(--bg);color:var(--text)}
+    #app{position:relative;max-width:480px;height:100%;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}
+    .page{display:none;flex:1;overflow-y:auto;padding:16px 16px calc(var(--nav) + 20px)}
+    .page.active{display:block}.page-park{padding:0;overflow:hidden;position:relative}
+    .hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .hdr h1{margin:0;font-size:22px}
+    .btn{border:0;background:var(--primary);color:#fff;padding:8px 14px;border-radius:12px;font-weight:600}
+    .btn-soft{background:#EFE3D6;color:var(--text)}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+    .days{font-size:18px;font-weight:700;color:var(--dark)}
+    #parkCanvas{position:relative;width:100%;height:calc(100% - var(--nav));background:url("park_bg.png") center/cover no-repeat,#D5E2C3}
+    .spot{position:absolute;cursor:pointer;z-index:3;display:flex;align-items:flex-end;justify-content:center}
+    .spot span{background:rgba(255,255,255,.92);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+    #spotBoard{left:8%;top:18%;width:28%;height:22%}#spotFountain{left:31%;top:36%;width:38%;height:24%}
+    #spotMirror{left:4%;bottom:13%;width:26%;height:32%}#spotTable{right:5%;bottom:12%;width:36%;height:26%}
+    .sprite{position:absolute;width:78px;transform:translate(-50%,-88%);z-index:4;pointer-events:none;text-align:center}
+    .sprite img{width:74px;display:block;margin:0 auto;filter:drop-shadow(0 4px 5px rgba(0,0,0,.18))}
+    .sprite.sit img{transform:scaleY(.86) translateY(8px)}
+    .tag{background:rgba(255,255,255,.92);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;display:inline-block;margin-bottom:2px}
+    #joy{position:absolute;left:112px;bottom:24px;width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.45);border:2px solid #fff;z-index:8;touch-action:none}
+    #knob{position:absolute;left:50%;top:50%;width:34px;height:34px;border-radius:50%;background:rgba(196,154,116,.92);transform:translate(-50%,-50%)}
+    .nav{position:absolute;left:0;right:0;bottom:0;height:var(--nav);background:#FFFBF6;border-top:1px solid var(--border);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+    .nav button{flex:1;border:0;background:0;color:var(--soft);font-size:11px;font-weight:600}.nav button.active{color:var(--dark)}
+    .mask{position:fixed;inset:0;background:rgba(52,38,28,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+    .mask.show{display:flex}.box{width:100%;max-width:380px;max-height:82vh;overflow-y:auto;background:#FFFDF9;border-radius:20px;padding:18px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+    .item{border:2px solid var(--border);border-radius:12px;padding:6px;text-align:center;background:#fff}.item.sel{border-color:var(--dark);background:#FFF5EA}
+    .item img{width:100%;height:72px;object-fit:contain}.item span{display:block;font-size:11px;font-weight:600}
+    .wheel-wrap{position:relative;width:260px;height:260px;margin:12px auto}.wheel-wrap canvas{width:100%;height:100%;border-radius:50%}
+    #spin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;border:3px solid var(--primary);background:#fff;font-weight:700}
+    .log{border-left:2px solid var(--border);margin-left:8px;padding-left:14px;font-size:12px}.log div{margin-bottom:10px}
+    input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:10px;margin-bottom:10px;background:#fff;color:var(--text)}
+  </style>
+</head>
+<body>
+<div id="app">
+  <section id="p-anni" class="page active">
+    <div class="hdr"><h1>紀念日</h1><button class="btn" id="addAnni">+ 新增</button></div>
+    <div id="anniList"></div>
+  </section>
+  <section id="p-wheel" class="page">
+    <div class="hdr"><h1>命運轉盤</h1></div>
+    <div style="display:flex;gap:8px"><select id="themeSel"></select><button class="btn" id="batchBtn" style="white-space:nowrap;height:38px">批次新增</button></div>
+    <div class="wheel-wrap"><canvas id="wheel" width="520" height="520"></canvas><button id="spin">開轉</button></div>
+    <div class="card" id="wheelRes" style="justify-content:center;font-weight:700">點擊「開轉」</div>
+    <div id="tagList" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+  </section>
+  <section id="p-park" class="page page-park">
+    <div id="parkCanvas">
+      <div class="spot" id="spotBoard"><span>公告欄</span></div>
+      <div class="spot" id="spotFountain"><span>許願池</span></div>
+      <div class="spot" id="spotMirror"><span>魔術落地鏡</span></div>
+      <div class="spot" id="spotTable"><span>石頭桌椅</span></div>
+      <div class="sprite sit" id="partner" style="left:78%;top:72%"><div class="tag">貢丸</div><img src="boy_initial.png" alt="貢丸" /></div>
+      <div class="sprite" id="player" style="left:50%;top:64%"><div class="tag" id="pTag">我</div><img id="pImg" src="girl_initial.png" alt="我" /></div>
+      <div id="joy"><div id="knob"></div></div>
+    </div>
+  </section>
+  <section id="p-logs" class="page"><div class="hdr"><h1>紀錄</h1></div><div class="log" id="logList"></div></section>
+  <nav class="nav">
+    <button class="active" data-p="p-anni">♡<br>紀念日</button>
+    <button data-p="p-wheel">◷<br>命運轉盤</button>
+    <button data-p="p-park">⌖<br>公園</button>
+    <button data-p="p-logs">≡<br>紀錄</button>
+  </nav>
+</div>
+<div class="mask" id="mask"><div class="box" id="box"></div></div>
+<script>
+(()=>{
+const KEY="baozhi_v1",OUTFITS={
+  girl:[["initial","初始","girl_initial.png"],["school","學院","girl_school.png"],["gothic","哥德","girl_gothic.png"],["aespa","aespa","girl_aespa.png"],["sexy","性感","girl_sexy.png"],["fresh","清新","girl_fresh.png"],["cute","可愛","girl_cute.png"],["office","上班族","girl_office.png"],["tech","科技","girl_tech.png"],["swim","泳裝","girl_swim.png"],["sports","運動","girl_sports.png"],["sweet","甜妹","girl_sweet.png"],["suit","西裝","girl_suit.png"]],
+  boy:[["initial","初始","boy_initial.png"],["school","學院","boy_school.png"],["gothic","哥德","boy_gothic.png"],["aespa","aespa","boy_aespa.png"],["sexy","性感","boy_sexy.png"],["fresh","清新","boy_fresh.png"],["cute","可愛","boy_cute.png"],["office","上班族","boy_office.png"],["tech","科技","boy_tech.png"],["swim","泳裝","boy_swim.png"],["sports","運動","boy_sports.png"],["sweet","甜妹","boy_sweet.png"],["suit","西裝","boy_suit.png"]]
+};
+const def={anni:[{id:1,title:"在一起",date:"2024-01-01",pin:true}],themes:{晚餐:["拉麵","燒肉","火鍋","壽司"]},cur:"晚餐",player:{name:"我",gender:"girl",outfit:"initial",x:50,y:64,sit:false},wishes:{me:["去福岡吃水炊鍋"],partner:["買新主機"]},logs:["啟用寶至"]};
+let st=Object.assign(structuredClone(def),JSON.parse(localStorage.getItem(KEY)||"{}"));
+const save=()=>localStorage.setItem(KEY,JSON.stringify(st));
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const mask=document.getElementById("mask"),box=document.getElementById("box");
+const openM=h=>{box.innerHTML=h;mask.classList.add("show")},closeM=()=>mask.classList.remove("show");
+mask.onclick=e=>{if(e.target===mask)closeM()};
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".nav button,.page").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");document.getElementById(b.dataset.p).classList.add("active");
+  if(b.dataset.p==="p-wheel")drawW();
+});
+function renderAnni(){
+  const t=new Date();t.setHours(0,0,0,0);
+  document.getElementById("anniList").innerHTML=[...st.anni].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)).map(a=>{
+    const d=Math.max(0,Math.floor((t-new Date(a.date+"T00:00:00"))/864e5));
+    return `<div class="card"><div><b>${a.pin?"📌 ":""}${esc(a.title)}</b><div style="font-size:12px;color:var(--soft)">${a.date}</div></div><div class="days">第 ${d} 天</div></div>`;
+  }).join("");
+}
+document.getElementById("addAnni").onclick=()=>openM(`<h3>新增紀念日</h3><input id="at" placeholder="名稱"><input id="ad" type="date" value="${new Date().toISOString().slice(0,10)}"><label><input id="ap" type="checkbox" style="width:auto"> 置頂</label><div style="text-align:right"><button class="btn" id="as">儲存</button></div>`)||(document.getElementById("as").onclick=()=>{const title=document.getElementById("at").value.trim(),date=document.getElementById("ad").value,pin=document.getElementById("ap").checked;if(!title||!date)return;st.anni.push({id:Date.now(),title,date,pin});st.logs.unshift("新增紀念日："+title);save();renderAnni();renderLogs();closeM()});
+const sel=document.getElementById("themeSel"),ctx=document.getElementById("wheel").getContext("2d");
+let ang=0,spin=false;const cols=["#E8C6B0","#D9B39E","#EAD8C8","#C8A98E","#C8D5BF","#DEC1C1"];
+function renderW(){
+  sel.innerHTML=Object.keys(st.themes).map(k=>`<option ${k===st.cur?"selected":""}>${esc(k)}</option>`).join("")+`<option value="__NEW__">新增…</option>`;
+  const items=st.themes[st.cur]||[];
+  document.getElementById("tagList").innerHTML=items.map((x,i)=>`<span class="card" style="padding:4px 10px;margin:0;gap:6px">${esc(x)} <b data-i="${i}">×</b></span>`).join("");
+  document.querySelectorAll("#tagList b").forEach(b=>b.onclick=()=>{items.splice(+b.dataset.i,1);save();renderW()});
+  drawW();
+}
+sel.onchange=()=>{if(sel.value==="__NEW__"){const n=prompt("新主題名稱");if(n){st.themes[n]=st.themes[n]||[];st.cur=n;save()}}else{st.cur=sel.value;save()}renderW()};
+document.getElementById("batchBtn").onclick=()=>openM(`<h3>批次新增</h3><textarea id="bt" rows="5" placeholder="每行一個"></textarea><div style="text-align:right"><button class="btn" id="bs">加入</button></div>`)||(document.getElementById("bs").onclick=()=>{const lines=document.getElementById("bt").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);st.themes[st.cur].push(...lines);save();renderW();closeM()});
+function drawW(){
+  const items=st.themes[st.cur]||[];ctx.clearRect(0,0,520,520);
+  if(!items.length)return;const arc=Math.PI*2/items.length;
+  items.forEach((l,i)=>{const s=ang+i*arc,e=s+arc;ctx.beginPath();ctx.moveTo(260,260);ctx.arc(260,260,248,s,e);ctx.closePath();ctx.fillStyle=cols[i%cols.length];ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.stroke();ctx.save();ctx.translate(260,260);ctx.rotate(s+arc/2);ctx.textAlign="right";ctx.fillStyle="#4A382A";ctx.font="bold 24px sans-serif";ctx.fillText(l.slice(0,8),220,8);ctx.restore()});
+}
+document.getElementById("spin").onclick=()=>{const items=st.themes[st.cur]||[];if(spin||!items.length)return;spin=true;const s0=ang,ex=Math.PI*2*(5+Math.random()*4),t0=performance.now();const step=n=>{const t=Math.min(1,(n-t0)/2800);ang=s0+ex*(1-Math.pow(1-t,3));drawW();if(t<1)requestAnimationFrame(step);else{spin=false;const arc=Math.PI*2/items.length,p=((1.5*Math.PI-ang)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);document.getElementById("wheelRes").textContent="結果："+items[Math.floor(p/arc)%items.length]}};requestAnimationFrame(step)};
+function renderP(){const p=st.player,list=OUTFITS[p.gender]||OUTFITS.girl,f=list.find(o=>o.id===p.outfit)||list[0];document.getElementById("pImg").src=f[2];document.getElementById("pTag").textContent=p.name;const el=document.getElementById("player");el.style.left=p.x+"%";el.style.top=p.y+"%";el.classList.toggle("sit",!!p.sit)}
+document.getElementById("spotMirror").onclick=()=>{
+  let g=st.player.gender,o=st.player.outfit;
+  const draw=()=>{const list=OUTFITS[g];openM(`<h3>魔術落地鏡</h3><input id="pn" value="${esc(st.player.name)}"><select id="pg"><option value="girl" ${g==="girl"?"selected":""}>女生</option><option value="boy" ${g==="boy"?"selected":""}>男生</option></select><div class="grid">${list.map(x=>`<div class="item ${x[0]===o?"sel":""}" data-o="${x[0]}"><img src="${x[2]}"><span>${x[1]}</span></div>`).join("")}</div><div style="text-align:right;margin-top:10px"><button class="btn" id="ps">套用</button></div>`);
+    document.getElementById("pg").onchange=e=>{g=e.target.value;o="initial";draw()};
+    box.querySelectorAll(".item").forEach(c=>c.onclick=()=>{o=c.dataset.o;draw()});
+    document.getElementById("ps").onclick=()=>{st.player.name=document.getElementById("pn").value.trim()||"我";st.player.gender=g;st.player.outfit=o;save();renderP();closeM()};
+  };draw();
+};
+document.getElementById("spotTable").onclick=()=>{st.player.sit=!st.player.sit;if(st.player.sit){st.player.x=64;st.player.y=78}save();renderP()};
+document.getElementById("spotBoard").onclick=()=>openM("<h3>公告欄</h3><p>寶至公園已串接 PNG 換裝素材。</p><button class='btn' onclick='document.getElementById(\"mask\").classList.remove(\"show\")'>關閉</button>");
+document.getElementById("spotFountain").onclick=()=>openM(`<h3>許願池</h3>${st.wishes.me.map(w=>`<div class="card">${esc(w)}</div>`).join("")}<input id="wi" placeholder="新願望"><button class="btn" id="wa">新增</button>`)||(document.getElementById("wa").onclick=()=>{const v=document.getElementById("wi").value.trim();if(!v)return;st.wishes.me.push(v);st.logs.unshift("許願："+v);save();renderLogs();closeM()});
+const joy=document.getElementById("joy"),knob=document.getElementById("knob");let jA=false,vec={x:0,y:0};
+const upd=(x,y)=>{const r=joy.getBoundingClientRect(),m=r.width/2-14;let dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2),d=Math.hypot(dx,dy);if(d>m){dx=dx/d*m;dy=dy/d*m}knob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;vec={x:dx/m,y:dy/m}};
+joy.onpointerdown=e=>{jA=true;joy.setPointerCapture(e.pointerId);upd(e.clientX,e.clientY)};joy.onpointermove=e=>{if(jA)upd(e.clientX,e.clientY)};joy.onpointerup=joy.onpointercancel=()=>{jA=false;vec={x:0,y:0};knob.style.transform="translate(-50%,-50%)"};
+(function loop(){if(jA&&(Math.abs(vec.x)>.08||Math.abs(vec.y)>.08)){st.player.sit=false;st.player.x=Math.max(8,Math.min(92,st.player.x+vec.x*.7));st.player.y=Math.max(18,Math.min(90,st.player.y+vec.y*.7));renderP()}requestAnimationFrame(loop)})();
+function renderLogs(){document.getElementById("logList").innerHTML=st.logs.map(x=>`<div>${esc(x)}</div>`).join("")}
+renderAnni();renderW();renderP();renderLogs();
+})();
+</script>
+</body>
+</html>
