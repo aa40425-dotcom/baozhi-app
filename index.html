@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="寶至" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.JPEG?v=181" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.JPEG?v=182" />
   <title>寶至 Couple App</title>
   <style>
     :root{
@@ -222,10 +222,10 @@ window.onerror=function(msg,src,line){
   if(b){b.style.display="block";b.textContent=`JS 錯誤：${msg} (行 ${line})`;}
 };
 (()=>{
-const APP_VERSION="1.8.1";
+const APP_VERSION="1.8.2";
 const CHANGELOG=[
-  "完整封裝 Supabase 雙人雲端同步與共用房號 K9LBvfZBpmiH0SU5",
-  "桌面圖示更新為 apple-touch-icon.JPEG?v=181"
+  "隱藏「個人」頁籤的共用房號顯示，畫面更乾淨",
+  "保留 Supabase 雙人雲端同步與黑金桌面圖示"
 ];
 const SB_URL="https://mdhcekygrpaitfycnhkm.supabase.co";
 const SB_KEY="sb_publishable_ql87kRs0-gyj0gLH0Wj4dw_ZwH7ludX";
@@ -577,7 +577,7 @@ function renderProfile(){
   const p=st.player;
   document.getElementById("profImg").src=outfitSrc(p.gender,p.outfit);
   const outfitName=((OUTFITS[p.gender]||OUTFITS.girl).find(o=>o[0]===p.outfit)||["","初始白背心"])[1];
-  document.getElementById("profileDetails").innerHTML=`<div class="profile-row"><span>共用房號</span><b>${esc(ROOM_CODE)}</b></div><div class="profile-row"><span>名稱</span><b>${esc(p.name)}</b></div><div class="profile-row"><span>目前穿搭</span><b>${esc(outfitName)}</b></div><div class="profile-row"><span>性別</span><b>${p.gender==="girl"?"女生":"男生"}</b></div><div class="profile-row"><span>生日</span><b>${esc(p.birthday||"未設定")}</b></div>`;
+  document.getElementById("profileDetails").innerHTML=`<div class="profile-row"><span>名稱</span><b>${esc(p.name)}</b></div><div class="profile-row"><span>目前穿搭</span><b>${esc(outfitName)}</b></div><div class="profile-row"><span>性別</span><b>${p.gender==="girl"?"女生":"男生"}</b></div><div class="profile-row"><span>生日</span><b>${esc(p.birthday||"未設定")}</b></div>`;
 }
 document.getElementById("editProfileBtn").onclick=()=>{
   const p=st.player;
