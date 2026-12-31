@@ -6,20 +6,29 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="寶至" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.JPEG?v=183" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.JPEG?v=200" />
   <title>寶至 Couple App</title>
   <style>
     :root{
       --bg:#FAF3EB;--card:#FFF;--primary:#C49A74;--dark:#A67B55;
       --text:#4A382A;--soft:#8C735B;--border:#EADCCF;--danger:#D96B6B;
       --nav-h:58px;
-      --nav-total:calc(var(--nav-h) + env(safe-area-inset-bottom));
     }
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
     input,textarea,select{user-select:text}
     html,body{margin:0;padding:0;width:100%;height:100%;height:100dvh;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;background:var(--bg);color:var(--text)}
     #app{position:relative;width:100%;max-width:480px;height:100%;height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
-    .page{display:none;flex:1;width:100%;overflow-y:auto;overflow-x:hidden;padding:max(14px,env(safe-area-inset-top)) 16px calc(var(--nav-total) + 16px);-webkit-overflow-scrolling:touch}
+
+    /* 登入畫面 */
+    #authView{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+    #authView.hidden{display:none}
+    .auth-card{width:100%;max-width:360px;background:#FFFDF9;border:1px solid var(--border);border-radius:24px;padding:28px 22px;box-shadow:0 12px 32px rgba(74,56,42,.1);text-align:center}
+    .auth-logo{width:72px;height:72px;border-radius:18px;margin:0 auto 12px;display:block;object-fit:cover;box-shadow:0 6px 14px rgba(74,56,42,.14)}
+    .auth-card h2{margin:0 0 6px;font-size:22px}
+    .auth-sub{margin:0 0 18px;font-size:13px;color:var(--soft);line-height:1.5}
+    .auth-err{color:var(--danger);font-size:12px;min-height:18px;margin-bottom:8px;text-align:left}
+
+    .page{display:none;flex:1;width:100%;overflow-y:auto;overflow-x:hidden;padding:max(14px,env(safe-area-inset-top)) 16px calc(var(--nav-h) + env(safe-area-inset-bottom) + 28px);-webkit-overflow-scrolling:touch}
     .page.active{display:block}.page-park{padding:0;overflow:hidden;position:relative}
     .hdr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;min-height:40px}
     .hdr h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.5px}
@@ -27,7 +36,7 @@
     .sync-pill{font-size:11px;font-weight:700;padding:5px 9px;border-radius:999px;background:#EFE3D6;color:var(--text);white-space:nowrap}
     .sync-pill.ok{background:#E3EFE0;color:#3A5E36}
     .sync-pill.err{background:#F8E1E1;color:#8E3232}
-    .btn{border:0;background:var(--primary);color:#fff;min-height:38px;padding:0 15px;border-radius:12px;font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+    .btn{border:0;background:var(--primary);color:#fff;min-height:40px;padding:0 16px;border-radius:12px;font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
     .btn:active{transform:scale(.96)}
     .btn-soft{background:#EFE3D6;color:var(--text)}
     .icon-btn{width:38px;height:38px;padding:0;border-radius:12px;border:1px solid var(--border);background:#fff;color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
@@ -59,7 +68,7 @@
     #spin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;border:3px solid var(--primary);background:#fff;color:var(--text);font-weight:700;font-size:15px;z-index:5;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.12)}
     #spin::before{content:"";position:absolute;top:-15px;left:50%;transform:translateX(-50%);border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:13px solid var(--primary)}
 
-    #parkCanvas{position:relative;width:100%;height:calc(100% - var(--nav-total));background:url("park_bg.png.JPEG") center/cover no-repeat,url("park_bg.png.PNG") center/cover no-repeat,#D5E2C3;overflow:hidden}
+    #parkCanvas{position:relative;width:100%;height:100%;background:url("park_bg.png.JPEG") center/cover no-repeat,url("park_bg.png.PNG") center/cover no-repeat,#D5E2C3;overflow:hidden}
     .sunbeam{position:absolute;inset:-35%;background:linear-gradient(115deg,transparent 30%,rgba(255,248,225,.24) 48%,rgba(255,255,255,.06) 62%,transparent 78%);pointer-events:none;z-index:2;animation:sunMove 11s ease-in-out infinite alternate}
     @keyframes sunMove{0%{transform:translateX(-14%) translateY(-4%)}100%{transform:translateX(14%) translateY(4%)}}
     .motes{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
@@ -69,7 +78,7 @@
     .spot{position:absolute;cursor:pointer;z-index:3;display:flex;align-items:flex-end;justify-content:center}
     .spot span{background:rgba(255,255,255,.94);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.12);white-space:nowrap}
     #spotBoard{left:8%;top:18%;width:28%;height:22%}#spotFountain{left:31%;top:36%;width:38%;height:24%}
-    #spotMirror{left:4%;bottom:13%;width:26%;height:32%}#spotTable{right:5%;bottom:12%;width:36%;height:26%}
+    #spotMirror{left:4%;bottom:18%;width:26%;height:30%}#spotTable{right:5%;bottom:18%;width:36%;height:24%}
 
     .sprite{position:absolute;width:84px;transform:translate(-50%,-88%);z-index:4;pointer-events:none;text-align:center;transition:left .35s ease,top .35s ease}
     .sprite.dragging{transition:none}
@@ -85,12 +94,11 @@
     .sprite.sit .sit-bubble{display:block}
     .tag{background:rgba(255,255,255,.94);color:var(--text);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;display:inline-block;margin-bottom:2px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 
-    #joy{position:absolute;left:24px;bottom:18px;width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.45);border:2px solid #fff;z-index:8;touch-action:none}
+    #joy{position:absolute;left:24px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px);width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.45);border:2px solid #fff;z-index:8;touch-action:none}
     #knob{position:absolute;left:50%;top:50%;width:34px;height:34px;border-radius:50%;background:rgba(196,154,116,.92);transform:translate(-50%,-50%)}
 
-    /* 收緊底部導覽列，減少 iOS PWA 底部多餘留白 */
-    .nav{position:absolute;left:0;right:0;bottom:0;height:var(--nav-total);background:#FFFBF6;border-top:1px solid var(--border);display:flex;align-items:flex-start;z-index:20;padding-top:4px;padding-bottom:env(safe-area-inset-bottom)}
-    .nav button{flex:1;height:var(--nav-h);border:0;background:0;color:var(--soft);font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0}
+    .nav{position:absolute;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));height:var(--nav-h);background:rgba(255,251,246,.96);border:1px solid var(--border);border-radius:22px;box-shadow:0 8px 24px rgba(74,56,42,.12);display:flex;align-items:center;z-index:20;padding:0 6px}
+    .nav button{flex:1;height:100%;border:0;background:0;color:var(--soft);font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0}
     .nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     .nav button.active{color:var(--dark)}
 
@@ -114,17 +122,28 @@
     .wish-row input[type=checkbox]{width:20px;height:20px;min-height:20px;margin:0;accent-color:var(--primary)}
     .wish-text{flex:1;font-size:14px;word-break:break-word}.wish-text.done{text-decoration:line-through;color:var(--soft)}
     .upd-list{margin:0 0 14px;padding-left:18px;font-size:14px;line-height:1.7}
-    #errBanner{display:none;position:fixed;left:8px;right:8px;top:max(8px,env(safe-area-inset-top));z-index:99;background:#5E2626;color:#FFF;padding:10px 12px;border-radius:10px;font-size:12px;word-break:break-all}
   </style>
 </head>
 <body>
-<div id="errBanner"></div>
+<div id="authView">
+  <div class="auth-card">
+    <img class="auth-logo" src="apple-touch-icon.JPEG?v=200" alt="寶至" />
+    <h2>寶至</h2>
+    <p class="auth-sub">登入或註冊你的帳號<br>透過專屬連結即可自動同步兩人資料</p>
+    <input id="authEmail" type="email" placeholder="電子信箱（Email）" autocomplete="email" />
+    <input id="authPwd" type="password" placeholder="密碼（至少 6 碼）" autocomplete="current-password" />
+    <div class="auth-err" id="authErr"></div>
+    <button class="btn" id="btnLogin" style="width:100%;margin-bottom:8px">登入</button>
+    <button class="btn btn-soft" id="btnSignup" style="width:100%">註冊新帳號</button>
+  </div>
+</div>
+
 <div id="app">
   <section id="p-anni" class="page active">
     <div class="hdr">
       <h1>紀念日</h1>
       <div class="hdr-actions">
-        <span class="sync-pill" id="syncPill">同步中</span>
+        <span class="sync-pill" id="syncPill">待登入</span>
         <button class="btn" id="addAnni">+ 新增</button>
       </div>
     </div>
@@ -190,6 +209,7 @@
       <button class="btn btn-soft" id="exportBtn" style="flex:1">匯出備份</button>
       <button class="btn btn-soft" id="importBtn" style="flex:1">匯入備份</button>
     </div>
+    <button class="btn btn-soft" id="logoutBtn" style="width:100%;margin-top:10px;color:var(--danger)">登出帳號</button>
   </section>
 
   <nav class="nav">
@@ -219,21 +239,72 @@
 <div class="mask" id="mask"><div class="box" id="box"></div></div>
 
 <script>
-window.addEventListener("error",function(e){
-  if(!e||!e.message||e.message==="Script error.")return;
-  const b=document.getElementById("errBanner");
-  if(b){b.style.display="block";b.textContent=`JS 錯誤：${e.message} (行 ${e.lineno||0})`;}
-});
 (()=>{
-const APP_VERSION="1.8.3";
-const CHANGELOG=[
-  "收緊底部導覽列高度與安全區銜接，減少桌面捷徑留白",
-  "移除「個人」頁籤的共用房號顯示，過濾無意義 Script error"
-];
+const APP_VERSION="2.0.0";
 const SB_URL="https://mdhcekygrpaitfycnhkm.supabase.co";
 const SB_KEY="sb_publishable_ql87kRs0-gyj0gLH0Wj4dw_ZwH7ludX";
-const ROOM_CODE=(new URLSearchParams(location.search).get("room")||"K9LBvfZBpmiH0SU5").trim();
-const KEY=`baozhi_room_${ROOM_CODE}`,VER_KEY="baozhi_seen_version";
+const ROOM_KEY="baozhi_room_code",SESSION_KEY="baozhi_sb_session";
+const urlRoom=(new URLSearchParams(location.search).get("room")||"").trim();
+if(urlRoom)localStorage.setItem(ROOM_KEY,urlRoom);
+const ROOM_CODE=(localStorage.getItem(ROOM_KEY)||"K9LBvfZBpmiH0SU5").trim();
+const KEY=`baozhi_state_${ROOM_CODE}`;
+
+let session=null;
+try{session=JSON.parse(localStorage.getItem(SESSION_KEY)||"null");}catch{session=null;}
+
+const authView=document.getElementById("authView");
+const authErr=document.getElementById("authErr");
+const authEmail=document.getElementById("authEmail");
+const authPwd=document.getElementById("authPwd");
+
+function saveSession(s){
+  session=s;
+  if(s)localStorage.setItem(SESSION_KEY,JSON.stringify(s));
+  else localStorage.removeItem(SESSION_KEY);
+}
+function authHeaders(){
+  return {
+    "Content-Type":"application/json",
+    "apikey":SB_KEY,
+    "Authorization":`Bearer ${session&&session.access_token?session.access_token:SB_KEY}`
+  };
+}
+async function handleAuth(isSignup){
+  authErr.textContent="";
+  const email=authEmail.value.trim(),password=authPwd.value;
+  if(!email||password.length<6){authErr.textContent="請輸入正確信箱與至少 6 碼密碼";return;}
+  try{
+    const endpoint=isSignup?"/auth/v1/signup":"/auth/v1/token?grant_type=password";
+    const res=await fetch(`${SB_URL}${endpoint}`,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","apikey":SB_KEY},
+      body:JSON.stringify({email,password})
+    });
+    const data=await res.json();
+    if(!res.ok){
+      authErr.textContent=data.error_description||data.msg||data.error||"登入／註冊失敗";
+      return;
+    }
+    if(data.access_token){
+      saveSession({access_token:data.access_token,refresh_token:data.refresh_token,user:data.user});
+      authView.classList.add("hidden");
+      await pullCloud();
+      if(!st.updatedAt)await pushCloud();
+      renderAll();
+    }else{
+      authErr.textContent="註冊成功，請至信箱點擊驗證信後再登入";
+    }
+  }catch{
+    authErr.textContent="連線失敗，請檢查網路後再試";
+  }
+}
+document.getElementById("btnLogin").onclick=()=>handleAuth(false);
+document.getElementById("btnSignup").onclick=()=>handleAuth(true);
+document.getElementById("logoutBtn").onclick=()=>{
+  saveSession(null);
+  authView.classList.remove("hidden");
+  setSyncUI("待登入");
+};
 
 const ANNI_ICONS={
   heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-8.8-8.9C1.8 7.6 3.9 4.5 7.2 4.5c2 0 3.5 1.1 4.8 2.6 1.3-1.5 2.8-2.6 4.8-2.6 3.3 0 5.4 3.1 4 6.6C19 15.6 12 20 12 20z"/></svg>',
@@ -243,7 +314,6 @@ const ANNI_ICONS={
   cry:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 16c1-1.5 2.2-2.2 3.5-2.2s2.5.7 3.5 2.2"/><path d="M9 9.8h.01M15 9.8h.01M15.5 11.5v2.8"/></svg>',
   star:'<svg viewBox="0 0 24 24"><path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.8l-5.1 2.7 1-5.7-4.1-4 5.7-.8L12 3.8z"/></svg>'
 };
-
 const OUTFITS={
   girl:[
     ["initial","初始白背心","girl_initial.png.PNG"],["school","日本學院風","girl_school.png.PNG"],
@@ -275,10 +345,8 @@ const def={
   logs:[`${dateStr()} 寶至已啟用`]
 };
 const cloneDef=()=>JSON.parse(JSON.stringify(def));
-
 function normalizeState(raw){
-  const base=cloneDef();
-  const s=Object.assign(base,raw||{});
+  const base=cloneDef(),s=Object.assign(base,raw||{});
   s.updatedAt=Number(raw&&raw.updatedAt)||0;
   s.player=Object.assign(base.player,raw&&raw.player||{});
   s.partner=Object.assign(base.partner,raw&&raw.partner||{});
@@ -289,7 +357,6 @@ function normalizeState(raw){
   if(!s.themes[s.cur])s.cur=Object.keys(s.themes)[0]||"晚餐";
   return s;
 }
-
 let savedRaw={};
 try{savedRaw=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch{savedRaw={};}
 let st=normalizeState(savedRaw);
@@ -299,58 +366,36 @@ let pushTimer=null,isSyncing=false;
 function setSyncUI(text,cls=""){syncPill.textContent=text;syncPill.className="sync-pill "+cls}
 
 async function pushCloud(){
-  if(!SB_URL||!SB_KEY)return;
+  if(!session||!session.access_token)return;
   try{
     setSyncUI("同步中");
     const res=await fetch(`${SB_URL}/rest/v1/couple_rooms?on_conflict=room_code`,{
       method:"POST",
-      headers:{
-        "Content-Type":"application/json",
-        "apikey":SB_KEY,
-        "Authorization":`Bearer ${SB_KEY}`,
-        "Prefer":"resolution=merge-duplicates,return=minimal"
-      },
-      body:JSON.stringify({
-        room_code:ROOM_CODE,
-        state_json:st,
-        updated_at:new Date(st.updatedAt||Date.now()).toISOString()
-      })
+      headers:{...authHeaders(),"Prefer":"resolution=merge-duplicates,return=minimal"},
+      body:JSON.stringify({room_code:ROOM_CODE,state_json:st,updated_at:new Date(st.updatedAt||Date.now()).toISOString()})
     });
+    if(res.status===401){saveSession(null);authView.classList.remove("hidden");setSyncUI("請重新登入","err");return;}
     if(!res.ok)throw new Error("HTTP "+res.status);
     setSyncUI("已同步","ok");
-  }catch{
-    setSyncUI("離線保底","err");
-  }
+  }catch{setSyncUI("離線保底","err");}
 }
-
 async function pullCloud(){
-  if(!SB_URL||!SB_KEY||isSyncing)return;
+  if(!session||!session.access_token||isSyncing)return;
   isSyncing=true;
   try{
-    const res=await fetch(`${SB_URL}/rest/v1/couple_rooms?room_code=eq.${encodeURIComponent(ROOM_CODE)}&select=state_json,updated_at`,{
-      headers:{"apikey":SB_KEY,"Authorization":`Bearer ${SB_KEY}`}
-    });
+    const res=await fetch(`${SB_URL}/rest/v1/couple_rooms?room_code=eq.${encodeURIComponent(ROOM_CODE)}&select=state_json,updated_at`,{headers:authHeaders()});
+    if(res.status===401){saveSession(null);authView.classList.remove("hidden");setSyncUI("請重新登入","err");return;}
     if(!res.ok)throw new Error("HTTP "+res.status);
     const rows=await res.json();
     if(Array.isArray(rows)&&rows.length){
       const cloudState=normalizeState(rows[0].state_json);
       const cloudTs=cloudState.updatedAt||Date.parse(rows[0].updated_at||0)||0;
-      if(cloudTs>(st.updatedAt||0)){
-        st=cloudState;
-        try{localStorage.setItem(KEY,JSON.stringify(st));}catch{}
-        renderAll();
-      }
+      if(cloudTs>(st.updatedAt||0)){st=cloudState;try{localStorage.setItem(KEY,JSON.stringify(st));}catch{}renderAll();}
       setSyncUI("已同步","ok");
-    }else{
-      setSyncUI("待首筆同步");
-    }
-  }catch{
-    setSyncUI("離線保底","err");
-  }finally{
-    isSyncing=false;
-  }
+    }else{setSyncUI("待首筆同步");}
+  }catch{setSyncUI("離線保底","err");}
+  finally{isSyncing=false;}
 }
-
 const save=(skipCloud=false)=>{
   st.updatedAt=Date.now();
   try{localStorage.setItem(KEY,JSON.stringify(st));}catch{}
@@ -358,17 +403,11 @@ const save=(skipCloud=false)=>{
   clearTimeout(pushTimer);
   pushTimer=setTimeout(pushCloud,450);
 };
-
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const addLog=(who,action)=>{st.logs.unshift(`${dateStr()} ${who}${action}`);save();renderLogs()};
 const mask=document.getElementById("mask"),box=document.getElementById("box");
-let modalQueue=[];
 function openM(h,locked=false){box.innerHTML=h;mask.classList.add("show");mask.dataset.lock=locked?"1":""}
-function closeM(){
-  if(mask.dataset.lock==="1")return;
-  mask.classList.remove("show");
-  if(modalQueue.length){const next=modalQueue.shift();next()}
-}
+function closeM(){if(mask.dataset.lock==="1")return;mask.classList.remove("show");}
 mask.onclick=e=>{if(e.target===mask)closeM()};
 
 let audioCtx=null,bgmTimer=null,bgmOn=true,noteIdx=0;
@@ -378,20 +417,9 @@ const svgOn='<svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d=
 const svgOff='<svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
 function updateBgmUI(){bgmBtn.innerHTML=bgmOn?svgOn:svgOff;bgmBtn.classList.toggle("muted",!bgmOn)}
 function startBgmLoop(){
-  if(bgmTimer)return;
-  const AC=window.AudioContext||window.webkitAudioContext;
-  if(!AC)return;
-  if(!audioCtx)audioCtx=new AC();
-  if(audioCtx.state==="suspended")audioCtx.resume();
-  const tick=()=>{
-    if(!bgmOn||!audioCtx)return;
-    const f=melody[noteIdx%melody.length];noteIdx++;
-    if(!f)return;
-    const t=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
-    osc.type="sine";osc.frequency.setValueAtTime(f,t);
-    gain.gain.setValueAtTime(0.0001,t);gain.gain.exponentialRampToValueAtTime(0.055,t+0.02);gain.gain.exponentialRampToValueAtTime(0.0001,t+0.48);
-    osc.connect(gain);gain.connect(audioCtx.destination);osc.start(t);osc.stop(t+0.5);
-  };
+  if(bgmTimer)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!audioCtx)audioCtx=new AC();if(audioCtx.state==="suspended")audioCtx.resume();
+  const tick=()=>{if(!bgmOn||!audioCtx)return;const f=melody[noteIdx%melody.length];noteIdx++;if(!f)return;const t=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type="sine";osc.frequency.setValueAtTime(f,t);gain.gain.setValueAtTime(0.0001,t);gain.gain.exponentialRampToValueAtTime(0.055,t+0.02);gain.gain.exponentialRampToValueAtTime(0.0001,t+0.48);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(t);osc.stop(t+0.5);};
   tick();bgmTimer=setInterval(tick,460);
 }
 function stopBgmLoop(){clearInterval(bgmTimer);bgmTimer=null}
@@ -399,15 +427,7 @@ bgmBtn.onclick=()=>{bgmOn=!bgmOn;updateBgmUI();if(bgmOn)startBgmLoop();else stop
 updateBgmUI();
 document.addEventListener("pointerdown",()=>{if(bgmOn&&!bgmTimer)startBgmLoop()},{once:true});
 
-(()=>{
-  const wrap=document.getElementById("motes");
-  for(let i=0;i<16;i++){
-    const d=document.createElement("div");d.className="mote";
-    const sz=7+Math.random()*9;
-    d.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*92}%;top:${12+Math.random()*75}%;--dur:${3.5+Math.random()*3}s;--dx:${(Math.random()-.5)*46}px;--dy:${-18-Math.random()*34}px;animation-delay:${-Math.random()*5}s`;
-    wrap.appendChild(d);
-  }
-})();
+(()=>{const wrap=document.getElementById("motes");for(let i=0;i<16;i++){const d=document.createElement("div");d.className="mote";const sz=7+Math.random()*9;d.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*92}%;top:${12+Math.random()*75}%;--dur:${3.5+Math.random()*3}s;--dx:${(Math.random()-.5)*46}px;--dy:${-18-Math.random()*34}px;animation-delay:${-Math.random()*5}s`;wrap.appendChild(d);}})();
 
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".nav button,.page").forEach(x=>x.classList.remove("active"));
@@ -421,19 +441,11 @@ function renderAnni(){
   const t=new Date();t.setHours(0,0,0,0);
   [...st.anni].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)).forEach(a=>{
     const diffMs=t-new Date((a.date||"2024-01-01")+"T00:00:00");
-    const d=Math.max(0,Math.floor(diffMs/864e5));
-    const y=Math.floor(d/365),rem=d%365;
-    const sub=`${y} 年又 ${rem} 天`;
+    const d=Math.max(0,Math.floor(diffMs/864e5)),y=Math.floor(d/365),rem=d%365,sub=`${y} 年又 ${rem} 天`;
     const icoSvg=ANNI_ICONS[a.icon]||ANNI_ICONS.heart;
     const sw=document.createElement("div");sw.className="swipe-wrap";
     sw.innerHTML=`<div class="swipe-actions-right"><button class="act-edit">編輯</button><button class="act-del">刪除</button></div>
-      <div class="card ${a.pin?"pinned":""}">
-        <div class="anni-left">
-          <div class="anni-ico">${icoSvg}</div>
-          <div><b>${a.pin?"[置頂] ":""}${esc(a.title)}</b><div style="font-size:12px;color:var(--soft);margin-top:2px">${esc(a.date)}</div></div>
-        </div>
-        <div class="days"><div class="days-main">第 ${d} 天</div><div class="days-sub">${sub}</div></div>
-      </div>`;
+      <div class="card ${a.pin?"pinned":""}"><div class="anni-left"><div class="anni-ico">${icoSvg}</div><div><b>${a.pin?"[置頂] ":""}${esc(a.title)}</b><div style="font-size:12px;color:var(--soft);margin-top:2px">${esc(a.date)}</div></div></div><div class="days"><div class="days-main">第 ${d} 天</div><div class="days-sub">${sub}</div></div></div>`;
     const card=sw.querySelector(".card");let sx=0,dx=0,swiping=false;
     card.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;swiping=true},{passive:true});
     card.addEventListener("touchmove",e=>{if(!swiping)return;dx=Math.max(-128,Math.min(0,e.touches[0].clientX-sx));card.style.transform=`translateX(${dx}px)`},{passive:true});
@@ -446,16 +458,9 @@ function renderAnni(){
 function openAnniModal(edit){
   let selIcon=edit&&edit.icon?edit.icon:"heart";
   const renderIcoPicker=()=>Object.keys(ANNI_ICONS).map(k=>`<button type="button" class="ico-opt ${selIcon===k?"sel":""}" data-ico="${k}">${ANNI_ICONS[k]}</button>`).join("");
-  openM(`<h3>${edit?"編輯紀念日":"新增紀念日"}</h3>
-    <label style="font-size:12px;color:var(--soft)">選擇圖示</label>
-    <div class="ico-picker" id="icoPicker">${renderIcoPicker()}</div>
-    <input id="at" placeholder="名稱" value="${edit?esc(edit.title):""}">
-    <input id="ad" type="date" value="${edit?edit.date:new Date().toISOString().slice(0,10)}">
-    <label style="display:flex;align-items:center;gap:6px;margin-bottom:12px"><input id="ap" type="checkbox" style="width:auto;min-height:auto;margin:0" ${edit&&edit.pin?"checked":""}> 置頂</label>
-    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-soft" id="ac">取消</button><button class="btn" id="as">儲存</button></div>`);
+  openM(`<h3>${edit?"編輯紀念日":"新增紀念日"}</h3><div class="ico-picker" id="icoPicker">${renderIcoPicker()}</div><input id="at" placeholder="名稱" value="${edit?esc(edit.title):""}"><input id="ad" type="date" value="${edit?edit.date:new Date().toISOString().slice(0,10)}"><label style="display:flex;align-items:center;gap:6px;margin-bottom:12px"><input id="ap" type="checkbox" style="width:auto;min-height:auto;margin:0" ${edit&&edit.pin?"checked":""}> 置頂</label><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-soft" id="ac">取消</button><button class="btn" id="as">儲存</button></div>`);
   const bindPicker=()=>box.querySelectorAll(".ico-opt").forEach(btn=>btn.onclick=()=>{selIcon=btn.dataset.ico;document.getElementById("icoPicker").innerHTML=renderIcoPicker();bindPicker()});
-  bindPicker();
-  document.getElementById("ac").onclick=closeM;
+  bindPicker();document.getElementById("ac").onclick=closeM;
   document.getElementById("as").onclick=()=>{
     const title=document.getElementById("at").value.trim(),date=document.getElementById("ad").value,pin=document.getElementById("ap").checked;
     if(!title||!date)return;
@@ -482,8 +487,7 @@ document.getElementById("batchBtn").onclick=()=>{
   document.getElementById("bs").onclick=()=>{const lines=document.getElementById("bt").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);st.themes[st.cur].push(...lines);save();renderW();closeM()};
 };
 function drawW(){
-  const items=st.themes[st.cur]||[];ctx.clearRect(0,0,552,552);
-  if(!items.length)return;const arc=Math.PI*2/items.length;
+  const items=st.themes[st.cur]||[];ctx.clearRect(0,0,552,552);if(!items.length)return;const arc=Math.PI*2/items.length;
   items.forEach((l,i)=>{const s=ang+i*arc,e=s+arc;ctx.beginPath();ctx.moveTo(276,276);ctx.arc(276,276,260,s,e);ctx.closePath();ctx.fillStyle=cols[i%cols.length];ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.stroke();ctx.save();ctx.translate(276,276);ctx.rotate(s+arc/2);ctx.textAlign="right";ctx.fillStyle="#4A382A";ctx.font="bold 24px sans-serif";ctx.fillText(l.slice(0,8),228,8);ctx.restore()});
 }
 function startSpin(){
@@ -493,9 +497,7 @@ function startSpin(){
     const t=Math.min(1,(n-t0)/2800);ang=s0+ex*(1-Math.pow(1-t,3));drawW();
     if(t<1)requestAnimationFrame(step);
     else{
-      spin=false;
-      const arc=Math.PI*2/items.length,p=((1.5*Math.PI-ang)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
-      const ans=items[Math.floor(p/arc)%items.length];
+      spin=false;const arc=Math.PI*2/items.length,p=((1.5*Math.PI-ang)%(Math.PI*2)+Math.PI*2)%(Math.PI*2),ans=items[Math.floor(p/arc)%items.length];
       openM(`<h3>命運轉盤結果</h3><div style="text-align:center;font-size:24px;font-weight:700;color:var(--dark);padding:16px 8px;background:#FAF3EB;border-radius:14px;margin-bottom:14px">${esc(ans)}</div><div style="display:flex;gap:10px"><button class="btn btn-soft" id="wAgain" style="flex:1">再來一次</button><button class="btn" id="wOk" style="flex:1">確認</button></div>`,true);
       document.getElementById("wAgain").onclick=()=>{mask.dataset.lock="";closeM();startSpin()};
       document.getElementById("wOk").onclick=()=>{mask.dataset.lock="";addLog(st.player.name,` 用命運轉盤的${st.cur}主題 得到答案 ${ans}`);closeM()};
@@ -504,14 +506,8 @@ function startSpin(){
 }
 document.getElementById("spin").onclick=startSpin;
 
-const OBSTACLES=[
-  {x1:8,y1:22,x2:35,y2:40},
-  {x1:33,y1:40,x2:67,y2:58},
-  {x1:4,y1:60,x2:28,y2:84},
-  {x1:64,y1:66,x2:94,y2:86}
-];
-function hitsObstacle(x,y){return OBSTACLES.some(b=>x>b.x1&&x<b.x2&&y>b.y1&&y<b.y2)}
-
+const OBSTACLES=[{x1:8,y1:22,x2:35,y2:40},{x1:33,y1:40,x2:67,y2:58},{x1:4,y1:60,x2:28,y2:84},{x1:64,y1:66,x2:94,y2:86}];
+const hitsObstacle=(x,y)=>OBSTACLES.some(b=>x>b.x1&&x<b.x2&&y>b.y1&&y<b.y2);
 function outfitSrc(gender,outfitId){const list=OUTFITS[gender]||OUTFITS.girl;return (list.find(o=>o[0]===outfitId)||list[0])[2]}
 function renderP(){
   const p=st.player,el=document.getElementById("player");
@@ -532,7 +528,7 @@ document.getElementById("spotMirror").onclick=()=>{
   };draw();
 };
 document.getElementById("spotTable").onclick=()=>{st.player.sit=!st.player.sit;if(st.player.sit){st.player.x=62;st.player.y=74;st.player.face="right"}save();renderP()};
-document.getElementById("spotBoard").onclick=()=>{openM(`<h3>公告欄</h3><p style="font-size:14px;line-height:1.6">目前版本 v${APP_VERSION}，已啟用雙人雲端同步。</p><div style="text-align:right"><button class="btn" id="bc">關閉</button></div>`);document.getElementById("bc").onclick=closeM};
+document.getElementById("spotBoard").onclick=()=>{openM(`<h3>公告欄</h3><p style="font-size:14px;line-height:1.6">目前版本 v${APP_VERSION}，已啟用帳號登入與雙人雲端同步。</p><div style="text-align:right"><button class="btn" id="bc">關閉</button></div>`);document.getElementById("bc").onclick=closeM};
 document.getElementById("spotFountain").onclick=()=>{
   let tab="me";
   const drawW=()=>{
@@ -564,12 +560,9 @@ joy.onpointermove=e=>{if(jA)upd(e.clientX,e.clientY)};
 joy.onpointerup=joy.onpointercancel=()=>{jA=false;vec={x:0,y:0};knob.style.transform="translate(-50%,-50%)";playerEl.classList.remove("walk","dragging");save()};
 (function loop(){
   if(jA&&(Math.abs(vec.x)>.08||Math.abs(vec.y)>.08)){
-    st.player.sit=false;
-    if(vec.x<-0.12)st.player.face="left";else if(vec.x>0.12)st.player.face="right";
-    const nx=Math.max(8,Math.min(92,st.player.x+vec.x*.75));
-    const ny=Math.max(18,Math.min(90,st.player.y+vec.y*.75));
-    if(!hitsObstacle(nx,st.player.y))st.player.x=nx;
-    if(!hitsObstacle(st.player.x,ny))st.player.y=ny;
+    st.player.sit=false;if(vec.x<-0.12)st.player.face="left";else if(vec.x>0.12)st.player.face="right";
+    const nx=Math.max(8,Math.min(92,st.player.x+vec.x*.75)),ny=Math.max(18,Math.min(90,st.player.y+vec.y*.75));
+    if(!hitsObstacle(nx,st.player.y))st.player.x=nx;if(!hitsObstacle(st.player.x,ny))st.player.y=ny;
     playerEl.classList.add("walk");renderP();
   }else{playerEl.classList.remove("walk")}
   requestAnimationFrame(loop);
@@ -580,7 +573,8 @@ function renderProfile(){
   const p=st.player;
   document.getElementById("profImg").src=outfitSrc(p.gender,p.outfit);
   const outfitName=((OUTFITS[p.gender]||OUTFITS.girl).find(o=>o[0]===p.outfit)||["","初始白背心"])[1];
-  document.getElementById("profileDetails").innerHTML=`<div class="profile-row"><span>名稱</span><b>${esc(p.name)}</b></div><div class="profile-row"><span>目前穿搭</span><b>${esc(outfitName)}</b></div><div class="profile-row"><span>性別</span><b>${p.gender==="girl"?"女生":"男生"}</b></div><div class="profile-row"><span>生日</span><b>${esc(p.birthday||"未設定")}</b></div>`;
+  const email=session&&session.user&&session.user.email?session.user.email:"未登入";
+  document.getElementById("profileDetails").innerHTML=`<div class="profile-row"><span>帳號</span><b>${esc(email)}</b></div><div class="profile-row"><span>名稱</span><b>${esc(p.name)}</b></div><div class="profile-row"><span>目前穿搭</span><b>${esc(outfitName)}</b></div><div class="profile-row"><span>性別</span><b>${p.gender==="girl"?"女生":"男生"}</b></div><div class="profile-row"><span>生日</span><b>${esc(p.birthday||"未設定")}</b></div>`;
 }
 document.getElementById("editProfileBtn").onclick=()=>{
   const p=st.player;
@@ -593,30 +587,24 @@ document.getElementById("editProfileBtn").onclick=()=>{
   };
 };
 document.getElementById("syncNowBtn").onclick=async()=>{await pullCloud();await pushCloud();};
-document.getElementById("exportBtn").onclick=()=>{
-  const blob=new Blob([JSON.stringify(st,null,2)],{type:"application/json"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`baozhi-backup-${dateStr().replace(/\//g,"-")}.json`;a.click();
-};
+document.getElementById("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(st,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`baozhi-backup-${dateStr().replace(/\//g,"-")}.json`;a.click();};
 document.getElementById("importBtn").onclick=()=>{
   openM(`<h3>匯入備份</h3><textarea id="impBox" placeholder="貼上備份 JSON 內容"></textarea><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-soft" id="ic">取消</button><button class="btn" id="is">還原</button></div>`);
   document.getElementById("ic").onclick=closeM;
-  document.getElementById("is").onclick=()=>{
-    try{const parsed=JSON.parse(document.getElementById("impBox").value);st=normalizeState(parsed);save();renderAll();closeM()}
-    catch{alert("JSON 格式不正確")}
-  };
+  document.getElementById("is").onclick=()=>{try{const parsed=JSON.parse(document.getElementById("impBox").value);st=normalizeState(parsed);save();renderAll();closeM()}catch{alert("JSON 格式不正確")}};
 };
 
 function renderAll(){renderAnni();renderW();renderP();renderLogs();renderProfile()}
 renderAll();
-pullCloud().then(()=>{if(!st.updatedAt)pushCloud();});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullCloud();});
-setInterval(()=>{if(!document.hidden)pullCloud();},12000);
 
-const seenVer=localStorage.getItem(VER_KEY);
-if(seenVer!==APP_VERSION){
-  modalQueue.push(()=>{openM(`<h3>版本更新 v${APP_VERSION}</h3><ul class="upd-list">${CHANGELOG.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button class="btn" id="updOk" style="width:100%">知道了</button>`);document.getElementById("updOk").onclick=()=>{localStorage.setItem(VER_KEY,APP_VERSION);closeM()}});
-  const fn=modalQueue.shift();if(fn)fn();
+if(session&&session.access_token){
+  authView.classList.add("hidden");
+  pullCloud().then(()=>{if(!st.updatedAt)pushCloud();});
+}else{
+  authView.classList.remove("hidden");
 }
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&session)pullCloud();});
+setInterval(()=>{if(!document.hidden&&session)pullCloud();},12000);
 })();
 </script>
 </body>
