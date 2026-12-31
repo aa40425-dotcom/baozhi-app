@@ -36,9 +36,16 @@
     .act-edit{background:#B8936E}.act-del{background:var(--danger)}
     .card{position:relative;z-index:2;width:100%;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;transition:transform .2s ease;touch-action:pan-y}
     .card.pinned{background:#FFF9F2;border-color:var(--primary)}
+    .anni-left{display:flex;align-items:center;gap:12px;min-width:0}
+    .anni-ico{width:38px;height:38px;border-radius:12px;background:#F5EAE0;color:var(--dark);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .anni-ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     .days{text-align:right;flex-shrink:0}
     .days-main{font-size:17px;font-weight:700;color:var(--dark);line-height:1.25}
     .days-sub{font-size:12px;color:var(--soft);margin-top:2px}
+    .ico-picker{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:12px}
+    .ico-opt{height:42px;border:1.5px solid var(--border);border-radius:10px;background:#fff;color:var(--soft);display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .ico-opt svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .ico-opt.sel{border-color:var(--dark);background:#FFF3E4;color:var(--dark)}
 
     .wheel-wrap{position:relative;width:min(276px,76vw);height:min(276px,76vw);margin:18px auto 16px}
     .wheel-wrap canvas{width:100%;height:100%;border-radius:50%;box-shadow:0 6px 18px rgba(74,56,42,.12)}
@@ -47,18 +54,17 @@
     #spin::before{content:"";position:absolute;top:-15px;left:50%;transform:translateX(-50%);border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:13px solid var(--primary)}
 
     #parkCanvas{position:relative;width:100%;height:calc(100% - var(--nav) - env(safe-area-inset-bottom));background:url("park_bg.png.JPEG") center/cover no-repeat,url("park_bg.png.PNG") center/cover no-repeat,#D5E2C3;overflow:hidden}
-    /* 公園緩慢移動的太陽光束與光點 */
-    .sunbeam{position:absolute;inset:-35%;background:linear-gradient(115deg,transparent 30%,rgba(255,248,225,.24) 48%,rgba(255,255,255,.06) 62%,transparent 78%);pointer-events:none;z-index:2;animation:sunMove 14s ease-in-out infinite alternate}
+    .sunbeam{position:absolute;inset:-35%;background:linear-gradient(115deg,transparent 30%,rgba(255,248,225,.24) 48%,rgba(255,255,255,.06) 62%,transparent 78%);pointer-events:none;z-index:2;animation:sunMove 11s ease-in-out infinite alternate}
     @keyframes sunMove{
       0%{transform:translateX(-14%) translateY(-4%)}
       100%{transform:translateX(14%) translateY(4%)}
     }
     .motes{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
-    .mote{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,250,232,.95) 0%,rgba(255,232,185,.35) 60%,transparent 100%);animation:moteFloat var(--dur,9s) ease-in-out infinite alternate}
+    .mote{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,252,235,1) 0%,rgba(255,230,175,.55) 60%,transparent 100%);animation:moteFloat var(--dur,4.8s) ease-in-out infinite alternate}
     @keyframes moteFloat{
-      0%{transform:translate(0,0) scale(.85);opacity:.35}
-      50%{opacity:.9}
-      100%{transform:translate(var(--dx,16px),var(--dy,-26px)) scale(1.15);opacity:.4}
+      0%{transform:translate(0,0) scale(.85);opacity:.45}
+      50%{opacity:1}
+      100%{transform:translate(var(--dx,20px),var(--dy,-32px)) scale(1.2);opacity:.5}
     }
 
     .spot{position:absolute;cursor:pointer;z-index:3;display:flex;align-items:flex-end;justify-content:center}
@@ -80,9 +86,10 @@
     }
     .sprite.sit .sprite-inner{transform:translateY(10px) rotate(-4deg)}
     .sprite.sit img{filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
-    .sit-bubble{display:none;position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:rgba(255,251,246,.95);border:1px solid var(--border);border-radius:999px;padding:1px 7px;font-size:10px;font-weight:700;white-space:nowrap}
+    /* 狀態列改用深焦糖奶茶底色配白字，與白色名稱標籤明顯區隔 */
+    .sit-bubble{display:none;position:absolute;top:-24px;left:50%;transform:translateX(-50%);background:#A67B55;color:#FFFDF9;border:1px solid #8C633F;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(74,56,42,.2)}
     .sprite.sit .sit-bubble{display:block}
-    .tag{background:rgba(255,255,255,.94);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;display:inline-block;margin-bottom:2px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+    .tag{background:rgba(255,255,255,.94);color:var(--text);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;display:inline-block;margin-bottom:2px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 
     #joy{position:absolute;left:112px;bottom:24px;width:78px;height:78px;border-radius:50%;background:rgba(255,255,255,.45);border:2px solid #fff;z-index:8;touch-action:none}
     #knob{position:absolute;left:50%;top:50%;width:34px;height:34px;border-radius:50%;background:rgba(196,154,116,.92);transform:translate(-50%,-50%)}
@@ -211,15 +218,25 @@
 
 <script>
 (()=>{
-const APP_VERSION="1.5.0";
+const APP_VERSION="1.6.0";
 const CHANGELOG=[
-  "背景音樂預設改為開啟（點一下螢幕後自動播放）",
-  "註冊時填的生日會自動加進紀念日",
-  "新增帳密註冊/登入與備份匯出匯入，降低遺失風險",
-  "公園加入緩慢移動的太陽光束與小光點",
-  "每次開啟自動偵測新版本並跳出更新說明"
+  "註冊生日會保留實際年份，並正確計算至今經過的天數與年數",
+  "公園建築加入碰撞體積，走路會繞道不再穿過去",
+  "公園光點飄動速度調快、視覺更明顯",
+  "角色頭上「休息中」狀態改為深焦糖奶茶色，與名稱區隔",
+  "紀念日新增與編輯時可選擇線條 Icon（愛心、蛋糕、戒指、開心、哭哭、星星）"
 ];
-const KEY="baozhi_v5",USERS_KEY="baozhi_users_v1",VER_KEY="baozhi_seen_version";
+const KEY="baozhi_v6",USERS_KEY="baozhi_users_v1",VER_KEY="baozhi_seen_version";
+
+const ANNI_ICONS={
+  heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-8.8-8.9C1.8 7.6 3.9 4.5 7.2 4.5c2 0 3.5 1.1 4.8 2.6 1.3-1.5 2.8-2.6 4.8-2.6 3.3 0 5.4 3.1 4 6.6C19 15.6 12 20 12 20z"/></svg>',
+  cake:'<svg viewBox="0 0 24 24"><path d="M4 19h16M5 19v-6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6"/><path d="M5 14c1.7 1.2 3.3 1.2 5 0 1.7 1.2 3.3 1.2 5 0 1.7 1.2 3.3 1.2 4 0"/><path d="M12 7v4M12 4.5c1 1 1 2 0 2.5-1-.5-1-1.5 0-2.5z"/></svg>',
+  ring:'<svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="6"/><path d="M9 8l3-4 3 4-3 2-3-2z"/></svg>',
+  happy:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.6 2.2 2.3 3.5 2.3s2.5-.7 3.5-2.3"/><path d="M9 9.8h.01M15 9.8h.01"/></svg>',
+  cry:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 16c1-1.5 2.2-2.2 3.5-2.2s2.5.7 3.5 2.2"/><path d="M9 9.8h.01M15 9.8h.01M15.5 11.5v2.8"/></svg>',
+  star:'<svg viewBox="0 0 24 24"><path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.8l-5.1 2.7 1-5.7-4.1-4 5.7-.8L12 3.8z"/></svg>'
+};
+
 const OUTFITS={
   girl:[
     ["initial","初始白背心","girl_initial.png.PNG"],["school","日本學院風","girl_school.png.PNG"],
@@ -243,9 +260,9 @@ const OUTFITS={
 function dateStr(d=new Date()){return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`}
 const def={
   registered:false,account:"",
-  anni:[{id:1,title:"在一起",date:"2024-01-01",pin:true}],
+  anni:[{id:1,title:"在一起",date:"2024-01-01",pin:true,icon:"heart"}],
   themes:{晚餐:["拉麵","燒肉","火鍋","壽司"]},cur:"晚餐",
-  player:{name:"Ellen",gender:"girl",birthday:"1998-07-16",outfit:"initial",x:50,y:64,sit:false,face:"right"},
+  player:{name:"Ellen",gender:"girl",birthday:"1998-07-16",outfit:"initial",x:50,y:66,sit:false,face:"right"},
   partner:{name:"貢丸",gender:"boy",outfit:"initial"},
   wishes:{me:[{id:1,text:"去福岡吃水炊鍋",done:false}],partner:[{id:2,text:"買新主機",done:false}]},
   logs:[`${dateStr()} 寶至已啟用`]
@@ -274,18 +291,8 @@ async function hashPass(pw){
   const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(pw));
   return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
 }
-function nextBirthdayDate(birthISO){
-  if(!birthISO)return "";
-  const [,m,d]=birthISO.split("-");
-  if(!m||!d)return birthISO;
-  const now=new Date(),y=now.getFullYear();
-  let cand=new Date(`${y}-${m}-${d}T00:00:00`);
-  const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  if(cand<today)cand=new Date(`${y+1}-${m}-${d}T00:00:00`);
-  return `${cand.getFullYear()}-${String(cand.getMonth()+1).padStart(2,"0")}-${String(cand.getDate()).padStart(2,"0")}`;
-}
 
-// 背景音樂預設開啟（使用者第一次互動自動解鎖）
+// 背景音樂預設開啟
 let audioCtx=null,bgmTimer=null,bgmOn=true,noteIdx=0;
 const melody=[523.25,659.25,783.99,659.25,698.46,880,783.99,659.25,587.33,659.25,783.99,523.25,659.25,587.33,523.25,0];
 const bgmBtn=document.getElementById("bgmBtn");
@@ -312,13 +319,13 @@ bgmBtn.onclick=()=>{bgmOn=!bgmOn;updateBgmUI();if(bgmOn)startBgmLoop();else stop
 updateBgmUI();
 document.addEventListener("pointerdown",()=>{if(bgmOn&&!bgmTimer)startBgmLoop()},{once:true});
 
-// 公園光點初始化
+// 公園光點（速度調快、更明顯）
 (()=>{
   const wrap=document.getElementById("motes");
-  for(let i=0;i<14;i++){
+  for(let i=0;i<16;i++){
     const d=document.createElement("div");d.className="mote";
-    const sz=6+Math.random()*9;
-    d.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*92}%;top:${12+Math.random()*75}%;--dur:${7+Math.random()*7}s;--dx:${(Math.random()-.5)*40}px;--dy:${-14-Math.random()*28}px;animation-delay:${-Math.random()*8}s`;
+    const sz=7+Math.random()*9;
+    d.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*92}%;top:${12+Math.random()*75}%;--dur:${3.5+Math.random()*3}s;--dx:${(Math.random()-.5)*46}px;--dy:${-18-Math.random()*34}px;animation-delay:${-Math.random()*5}s`;
     wrap.appendChild(d);
   }
 })();
@@ -330,7 +337,7 @@ document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{
   if(b.dataset.p==="p-profile")renderProfile();
 });
 
-// 帳密註冊 / 登入
+// 註冊 / 登入（生日直接帶入原始年份）
 function openAuth(mode="register"){
   openM(`<h3>${mode==="register"?"註冊「寶至」帳號":"登入「寶至」帳號"}</h3>
     <div class="auth-tabs">
@@ -341,7 +348,7 @@ function openAuth(mode="register"){
     <label style="font-size:12px;color:var(--soft)">密碼（至少 4 碼）</label><input id="aPass" type="password" placeholder="輸入密碼">
     ${mode==="register"?`
       <label style="font-size:12px;color:var(--soft)">名稱</label><input id="rName" placeholder="例如：Ellen">
-      <label style="font-size:12px;color:var(--soft)">生日（會自動加入紀念日）</label><input id="rBirth" type="date" value="1998-07-16">
+      <label style="font-size:12px;color:var(--soft)">生日（含出生年份，會自動加入紀念日）</label><input id="rBirth" type="date" value="1998-07-16">
       <label style="font-size:12px;color:var(--soft)">性別（同步公園角色性別）</label>
       <select id="rGender"><option value="girl">女生</option><option value="boy">男生</option></select>
     `:""}
@@ -357,8 +364,7 @@ function openAuth(mode="register"){
       if(!users[acc]||users[acc].passHash!==pHash)return alert("帳號或密碼錯誤");
       st=Object.assign(structuredClone(def),users[acc].state);
       st.account=acc;st.registered=true;
-      mask.dataset.lock="";save();renderAll();closeM();
-      return;
+      mask.dataset.lock="";save();renderAll();closeM();return;
     }
     if(users[acc])return alert("此帳號已存在，請改用登入");
     const name=document.getElementById("rName").value.trim(),birth=document.getElementById("rBirth").value,gender=document.getElementById("rGender").value;
@@ -366,25 +372,36 @@ function openAuth(mode="register"){
     st=structuredClone(def);
     st.registered=true;st.account=acc;
     st.player.name=name;st.player.birthday=birth;st.player.gender=gender;st.player.outfit="initial";
-    const bTitle=`${name}的生日`,bDate=nextBirthdayDate(birth);
-    if(!st.anni.some(x=>x.title===bTitle))st.anni.push({id:Date.now(),title:bTitle,date:bDate,pin:false});
+    // 直接使用實際出生年月日（例如 1998-07-16）
+    const bTitle=`${name}的生日`;
+    if(!st.anni.some(x=>x.title===bTitle)){
+      st.anni.push({id:Date.now(),title:bTitle,date:birth,pin:false,icon:"cake"});
+    }
     users[acc]={passHash:pHash,state:st};
     localStorage.setItem(USERS_KEY,JSON.stringify(users));
     mask.dataset.lock="";addLog(name,"註冊了寶至帳號（已自動新增生日紀念日）");renderAll();closeM();
   };
 }
 
-// 紀念日
+// 紀念日（真實天數與年份＋SVG Icon 選擇器）
 function renderAnni(){
   const wrap=document.getElementById("anniList");wrap.innerHTML="";
   const t=new Date();t.setHours(0,0,0,0);
   [...st.anni].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)).forEach(a=>{
-    const d=Math.max(0,Math.floor((t-new Date(a.date+"T00:00:00"))/864e5));
+    const diffMs=t-new Date(a.date+"T00:00:00");
+    const d=Math.max(0,Math.floor(diffMs/864e5));
     const y=Math.floor(d/365),rem=d%365;
-    const sub=d>=365?`${y} 年又 ${rem} 天`:`0 年又 ${d} 天`;
+    const sub=`${y} 年又 ${rem} 天`;
+    const icoSvg=ANNI_ICONS[a.icon]||ANNI_ICONS.heart;
     const sw=document.createElement("div");sw.className="swipe-wrap";
     sw.innerHTML=`<div class="swipe-actions-right"><button class="act-edit">編輯</button><button class="act-del">刪除</button></div>
-      <div class="card ${a.pin?"pinned":""}"><div><b>${a.pin?"📌 ":""}${esc(a.title)}</b><div style="font-size:12px;color:var(--soft);margin-top:2px">${a.date}</div></div><div class="days"><div class="days-main">第 ${d} 天</div><div class="days-sub">${sub}</div></div></div>`;
+      <div class="card ${a.pin?"pinned":""}">
+        <div class="anni-left">
+          <div class="anni-ico">${icoSvg}</div>
+          <div><b>${a.pin?"[置頂] ":""}${esc(a.title)}</b><div style="font-size:12px;color:var(--soft);margin-top:2px">${a.date}</div></div>
+        </div>
+        <div class="days"><div class="days-main">第 ${d} 天</div><div class="days-sub">${sub}</div></div>
+      </div>`;
     const card=sw.querySelector(".card");let sx=0,dx=0,swiping=false;
     card.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;swiping=true},{passive:true});
     card.addEventListener("touchmove",e=>{if(!swiping)return;dx=Math.max(-128,Math.min(0,e.touches[0].clientX-sx));card.style.transform=`translateX(${dx}px)`},{passive:true});
@@ -395,13 +412,23 @@ function renderAnni(){
   });
 }
 function openAnniModal(edit){
-  openM(`<h3>${edit?"編輯紀念日":"新增紀念日"}</h3><input id="at" placeholder="名稱" value="${edit?esc(edit.title):""}"><input id="ad" type="date" value="${edit?edit.date:new Date().toISOString().slice(0,10)}"><label style="display:flex;align-items:center;gap:6px;margin-bottom:12px"><input id="ap" type="checkbox" style="width:auto;min-height:auto;margin:0" ${edit&&edit.pin?"checked":""}> 置頂</label><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-soft" id="ac">取消</button><button class="btn" id="as">儲存</button></div>`);
+  let selIcon=edit&&edit.icon?edit.icon:"heart";
+  const renderIcoPicker=()=>Object.keys(ANNI_ICONS).map(k=>`<button type="button" class="ico-opt ${selIcon===k?"sel":""}" data-ico="${k}">${ANNI_ICONS[k]}</button>`).join("");
+  openM(`<h3>${edit?"編輯紀念日":"新增紀念日"}</h3>
+    <label style="font-size:12px;color:var(--soft)">選擇圖示</label>
+    <div class="ico-picker" id="icoPicker">${renderIcoPicker()}</div>
+    <input id="at" placeholder="名稱" value="${edit?esc(edit.title):""}">
+    <input id="ad" type="date" value="${edit?edit.date:new Date().toISOString().slice(0,10)}">
+    <label style="display:flex;align-items:center;gap:6px;margin-bottom:12px"><input id="ap" type="checkbox" style="width:auto;min-height:auto;margin:0" ${edit&&edit.pin?"checked":""}> 置頂</label>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-soft" id="ac">取消</button><button class="btn" id="as">儲存</button></div>`);
+  const bindPicker=()=>box.querySelectorAll(".ico-opt").forEach(btn=>btn.onclick=()=>{selIcon=btn.dataset.ico;document.getElementById("icoPicker").innerHTML=renderIcoPicker();bindPicker()});
+  bindPicker();
   document.getElementById("ac").onclick=closeM;
   document.getElementById("as").onclick=()=>{
     const title=document.getElementById("at").value.trim(),date=document.getElementById("ad").value,pin=document.getElementById("ap").checked;
     if(!title||!date)return;
-    if(edit){Object.assign(st.anni.find(x=>x.id===edit.id),{title,date,pin});addLog(st.player.name,`修改了紀念日：${title}`)}
-    else{st.anni.push({id:Date.now(),title,date,pin});addLog(st.player.name,`新增了紀念日：${title}`)}
+    if(edit){Object.assign(st.anni.find(x=>x.id===edit.id),{title,date,pin,icon:selIcon});addLog(st.player.name,`修改了紀念日：${title}`)}
+    else{st.anni.push({id:Date.now(),title,date,pin,icon:selIcon});addLog(st.player.name,`新增了紀念日：${title}`)}
     save();renderAnni();closeM();
   };
 }
@@ -446,7 +473,17 @@ function startSpin(){
 }
 document.getElementById("spin").onclick=startSpin;
 
-// 公園
+// 公園建築碰撞區（百分比座標）
+const OBSTACLES=[
+  {x1:8,y1:22,x2:35,y2:40},   // 公告欄
+  {x1:33,y1:40,x2:67,y2:58},  // 許願池
+  {x1:4,y1:60,x2:28,y2:84},   // 魔術落地鏡
+  {x1:64,y1:66,x2:94,y2:86}   // 石頭桌椅
+];
+function hitsObstacle(x,y){
+  return OBSTACLES.some(b=>x>b.x1&&x<b.x2&&y>b.y1&&y<b.y2);
+}
+
 function outfitSrc(gender,outfitId){const list=OUTFITS[gender]||OUTFITS.girl;return (list.find(o=>o[0]===outfitId)||list[0])[2]}
 function renderP(){
   const p=st.player,el=document.getElementById("player");
@@ -466,8 +503,8 @@ document.getElementById("spotMirror").onclick=()=>{
     document.getElementById("ps").onclick=()=>{st.player.outfit=o;save();renderP();renderProfile();closeM()};
   };draw();
 };
-document.getElementById("spotTable").onclick=()=>{st.player.sit=!st.player.sit;if(st.player.sit){st.player.x=64;st.player.y=76;st.player.face="right"}save();renderP()};
-document.getElementById("spotBoard").onclick=()=>{openM(`<h3>公告欄</h3><p style="font-size:14px;line-height:1.6">目前版本 v${APP_VERSION}，公園光影已啟用，雙人使用建議搭配雲端備份。</p><div style="text-align:right"><button class="btn" id="bc">關閉</button></div>`);document.getElementById("bc").onclick=closeM};
+document.getElementById("spotTable").onclick=()=>{st.player.sit=!st.player.sit;if(st.player.sit){st.player.x=62;st.player.y=74;st.player.face="right"}save();renderP()};
+document.getElementById("spotBoard").onclick=()=>{openM(`<h3>公告欄</h3><p style="font-size:14px;line-height:1.6">目前版本 v${APP_VERSION}，已開啟公園碰撞繞道與紀念日線條圖示選擇器。</p><div style="text-align:right"><button class="btn" id="bc">關閉</button></div>`);document.getElementById("bc").onclick=closeM};
 document.getElementById("spotFountain").onclick=()=>{
   let tab="me";
   const drawW=()=>{
@@ -501,8 +538,11 @@ joy.onpointerup=joy.onpointercancel=()=>{jA=false;vec={x:0,y:0};knob.style.trans
   if(jA&&(Math.abs(vec.x)>.08||Math.abs(vec.y)>.08)){
     st.player.sit=false;
     if(vec.x<-0.12)st.player.face="left";else if(vec.x>0.12)st.player.face="right";
-    st.player.x=Math.max(8,Math.min(92,st.player.x+vec.x*.75));
-    st.player.y=Math.max(18,Math.min(90,st.player.y+vec.y*.75));
+    const nx=Math.max(8,Math.min(92,st.player.x+vec.x*.75));
+    const ny=Math.max(18,Math.min(90,st.player.y+vec.y*.75));
+    // 分軸碰撞偵測，遇到建築物時沿邊緣滑動繞道
+    if(!hitsObstacle(nx,st.player.y))st.player.x=nx;
+    if(!hitsObstacle(st.player.x,ny))st.player.y=ny;
     playerEl.classList.add("walk");renderP();
   }else{playerEl.classList.remove("walk")}
   requestAnimationFrame(loop);
@@ -542,16 +582,14 @@ document.getElementById("switchAccBtn").onclick=()=>openAuth("login");
 function renderAll(){renderAnni();renderW();renderP();renderLogs();renderProfile()}
 renderAll();
 
-// 版本更新自動偵測
 const seenVer=localStorage.getItem(VER_KEY);
 if(seenVer!==APP_VERSION){
-  modalQueue.push(()=>openM(`<h3>版本更新 v${APP_VERSION}</h3><ul class="upd-list">${CHANGELOG.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button class="btn" id="updOk" style="width:100%">知道了</button>`)||(document.getElementById("updOk").onclick=()=>{localStorage.setItem(VER_KEY,APP_VERSION);closeM()}));
+  modalQueue.push(()=>{openM(`<h3>版本更新 v${APP_VERSION}</h3><ul class="upd-list">${CHANGELOG.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button class="btn" id="updOk" style="width:100%">知道了</button>`);document.getElementById("updOk").onclick=()=>{localStorage.setItem(VER_KEY,APP_VERSION);closeM()}});
 }
 if(!st.registered){
   openAuth("register");
 }else if(modalQueue.length){
   const fn=modalQueue.shift();fn();
-  document.getElementById("updOk").onclick=()=>{localStorage.setItem(VER_KEY,APP_VERSION);closeM()};
 }
 })();
 </script>
