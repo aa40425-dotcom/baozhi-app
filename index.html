@@ -63,8 +63,8 @@
       <div class="spot" id="spotFountain"><span>許願池</span></div>
       <div class="spot" id="spotMirror"><span>魔術落地鏡</span></div>
       <div class="spot" id="spotTable"><span>石頭桌椅</span></div>
-      <div class="sprite sit" id="partner" style="left:78%;top:72%"><div class="tag">貢丸</div><img src="boy_initial.png" alt="貢丸" /></div>
-      <div class="sprite" id="player" style="left:50%;top:64%"><div class="tag" id="pTag">我</div><img id="pImg" src="girl_initial.png" alt="我" /></div>
+      <div class="sprite sit" id="partner" style="left:78%;top:72%"><div class="tag">貢丸</div><img src="boy_initial.png.PNG" alt="貢丸" /></div>
+      <div class="sprite" id="player" style="left:50%;top:64%"><div class="tag" id="pTag">我</div><img id="pImg" src="girl_initial.png.PNG" alt="我" /></div>
       <div id="joy"><div id="knob"></div></div>
     </div>
   </section>
@@ -80,8 +80,8 @@
 <script>
 (()=>{
 const KEY="baozhi_v1",OUTFITS={
-  girl:[["initial","初始","girl_initial.png"],["school","學院","girl_school.png"],["gothic","哥德","girl_gothic.png"],["aespa","aespa","girl_aespa.png"],["sexy","性感","girl_sexy.png"],["fresh","清新","girl_fresh.png"],["cute","可愛","girl_cute.png"],["office","上班族","girl_office.png"],["tech","科技","girl_tech.png"],["swim","泳裝","girl_swim.png"],["sports","運動","girl_sports.png"],["sweet","甜妹","girl_sweet.png"],["suit","西裝","girl_suit.png"]],
-  boy:[["initial","初始","boy_initial.png"],["school","學院","boy_school.png"],["gothic","哥德","boy_gothic.png"],["aespa","aespa","boy_aespa.png"],["sexy","性感","boy_sexy.png"],["fresh","清新","boy_fresh.png"],["cute","可愛","boy_cute.png"],["office","上班族","boy_office.png"],["tech","科技","boy_tech.png"],["swim","泳裝","boy_swim.png"],["sports","運動","boy_sports.png"],["sweet","甜妹","boy_sweet.png"],["suit","西裝","boy_suit.png"]]
+  girl:[["initial","初始","girl_initial.png.PNG"],["school","學院","girl_school.png.PNG"],["gothic","哥德","girl_gothic.png.PNG"],["aespa","aespa","girl_aespa.png.PNG"],["sexy","性感","girl_sexy.png.PNG"],["fresh","清新","girl_fresh.png.PNG"],["cute","可愛","girl_cute.png.PNG"],["office","上班族","girl_office.png.PNG"],["tech","科技","girl_tech.png.PNG"],["swim","泳裝","girl_swim.png.PNG"],["sports","運動","girl_sports.png.PNG"],["sweet","甜妹","girl_sweet.png.PNG"],["suit","西裝","girl_suit.png.PNG"]],
+  boy:[["initial","初始","boy_initial.png.PNG"],["school","學院","boy_school.png.PNG"],["gothic","哥德","boy_gothic.png.PNG"],["aespa","aespa","boy_aespa.png.PNG"],["sexy","性感","boy_sexy.png.PNG"],["fresh","清新","boy_fresh.png.PNG"],["cute","可愛","boy_cute.png.PNG"],["office","上班族","boy_office.png.PNG"],["tech","科技","boy_tech.png.PNG"],["swim","泳裝","boy_swim.png.PNG"],["sports","運動","boy_sports.png.PNG"],["sweet","甜妹","boy_sweet.png.PNG"],["suit","西裝","boy_suit.png.PNG"]]
 };
 const def={anni:[{id:1,title:"在一起",date:"2024-01-01",pin:true}],themes:{晚餐:["拉麵","燒肉","火鍋","壽司"]},cur:"晚餐",player:{name:"我",gender:"girl",outfit:"initial",x:50,y:64,sit:false},wishes:{me:["去福岡吃水炊鍋"],partner:["買新主機"]},logs:["啟用寶至"]};
 let st=Object.assign(structuredClone(def),JSON.parse(localStorage.getItem(KEY)||"{}"));
