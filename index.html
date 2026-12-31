@@ -6,30 +6,31 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="寶至" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.JPEG?v=182" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.JPEG?v=183" />
   <title>寶至 Couple App</title>
   <style>
     :root{
       --bg:#FAF3EB;--card:#FFF;--primary:#C49A74;--dark:#A67B55;
       --text:#4A382A;--soft:#8C735B;--border:#EADCCF;--danger:#D96B6B;
-      --nav:72px;
+      --nav-h:58px;
+      --nav-total:calc(var(--nav-h) + env(safe-area-inset-bottom));
     }
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
     input,textarea,select{user-select:text}
     html,body{margin:0;padding:0;width:100%;height:100%;height:100dvh;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;background:var(--bg);color:var(--text)}
     #app{position:relative;width:100%;max-width:480px;height:100%;height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
-    .page{display:none;flex:1;width:100%;overflow-y:auto;overflow-x:hidden;padding:max(16px,env(safe-area-inset-top)) 16px calc(var(--nav) + env(safe-area-inset-bottom) + 24px);-webkit-overflow-scrolling:touch}
+    .page{display:none;flex:1;width:100%;overflow-y:auto;overflow-x:hidden;padding:max(14px,env(safe-area-inset-top)) 16px calc(var(--nav-total) + 16px);-webkit-overflow-scrolling:touch}
     .page.active{display:block}.page-park{padding:0;overflow:hidden;position:relative}
-    .hdr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;min-height:42px}
+    .hdr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;min-height:40px}
     .hdr h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.5px}
     .hdr-actions{display:flex;align-items:center;gap:8px}
     .sync-pill{font-size:11px;font-weight:700;padding:5px 9px;border-radius:999px;background:#EFE3D6;color:var(--text);white-space:nowrap}
     .sync-pill.ok{background:#E3EFE0;color:#3A5E36}
     .sync-pill.err{background:#F8E1E1;color:#8E3232}
-    .btn{border:0;background:var(--primary);color:#fff;min-height:40px;padding:0 16px;border-radius:12px;font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+    .btn{border:0;background:var(--primary);color:#fff;min-height:38px;padding:0 15px;border-radius:12px;font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
     .btn:active{transform:scale(.96)}
     .btn-soft{background:#EFE3D6;color:var(--text)}
-    .icon-btn{width:40px;height:40px;padding:0;border-radius:12px;border:1px solid var(--border);background:#fff;color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+    .icon-btn{width:38px;height:38px;padding:0;border-radius:12px;border:1px solid var(--border);background:#fff;color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
     .icon-btn:active{transform:scale(.94)}
     .icon-btn.muted{color:var(--soft);background:#F5EDE4}
     .icon-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -58,7 +59,7 @@
     #spin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;border:3px solid var(--primary);background:#fff;color:var(--text);font-weight:700;font-size:15px;z-index:5;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.12)}
     #spin::before{content:"";position:absolute;top:-15px;left:50%;transform:translateX(-50%);border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:13px solid var(--primary)}
 
-    #parkCanvas{position:relative;width:100%;height:calc(100% - var(--nav) - env(safe-area-inset-bottom));background:url("park_bg.png.JPEG") center/cover no-repeat,url("park_bg.png.PNG") center/cover no-repeat,#D5E2C3;overflow:hidden}
+    #parkCanvas{position:relative;width:100%;height:calc(100% - var(--nav-total));background:url("park_bg.png.JPEG") center/cover no-repeat,url("park_bg.png.PNG") center/cover no-repeat,#D5E2C3;overflow:hidden}
     .sunbeam{position:absolute;inset:-35%;background:linear-gradient(115deg,transparent 30%,rgba(255,248,225,.24) 48%,rgba(255,255,255,.06) 62%,transparent 78%);pointer-events:none;z-index:2;animation:sunMove 11s ease-in-out infinite alternate}
     @keyframes sunMove{0%{transform:translateX(-14%) translateY(-4%)}100%{transform:translateX(14%) translateY(4%)}}
     .motes{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
@@ -84,16 +85,17 @@
     .sprite.sit .sit-bubble{display:block}
     .tag{background:rgba(255,255,255,.94);color:var(--text);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;display:inline-block;margin-bottom:2px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 
-    #joy{position:absolute;left:112px;bottom:24px;width:78px;height:78px;border-radius:50%;background:rgba(255,255,255,.45);border:2px solid #fff;z-index:8;touch-action:none}
+    #joy{position:absolute;left:24px;bottom:18px;width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.45);border:2px solid #fff;z-index:8;touch-action:none}
     #knob{position:absolute;left:50%;top:50%;width:34px;height:34px;border-radius:50%;background:rgba(196,154,116,.92);transform:translate(-50%,-50%)}
 
-    .nav{position:absolute;left:0;right:0;bottom:0;height:calc(var(--nav) + env(safe-area-inset-bottom));background:#FFFBF6;border-top:1px solid var(--border);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
-    .nav button{flex:1;border:0;background:0;color:var(--soft);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:6px 0}
-    .nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    /* 收緊底部導覽列，減少 iOS PWA 底部多餘留白 */
+    .nav{position:absolute;left:0;right:0;bottom:0;height:var(--nav-total);background:#FFFBF6;border-top:1px solid var(--border);display:flex;align-items:flex-start;z-index:20;padding-top:4px;padding-bottom:env(safe-area-inset-bottom)}
+    .nav button{flex:1;height:var(--nav-h);border:0;background:0;color:var(--soft);font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0}
+    .nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     .nav button.active{color:var(--dark)}
 
-    .profile-hero{text-align:center;margin:4px 0 18px}
-    .profile-avatar{width:200px;height:240px;object-fit:contain;margin:0 auto 6px;display:block;background:transparent;filter:drop-shadow(0 8px 14px rgba(74,56,42,.12))}
+    .profile-hero{text-align:center;margin:2px 0 14px}
+    .profile-avatar{width:184px;height:216px;object-fit:contain;margin:0 auto 6px;display:block;background:transparent;filter:drop-shadow(0 8px 14px rgba(74,56,42,.12))}
     .profile-row{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;background:#fff;border:1px solid var(--border);border-radius:14px;margin-bottom:8px;font-size:14px}
     .profile-row span{color:var(--soft)}
 
@@ -112,7 +114,7 @@
     .wish-row input[type=checkbox]{width:20px;height:20px;min-height:20px;margin:0;accent-color:var(--primary)}
     .wish-text{flex:1;font-size:14px;word-break:break-word}.wish-text.done{text-decoration:line-through;color:var(--soft)}
     .upd-list{margin:0 0 14px;padding-left:18px;font-size:14px;line-height:1.7}
-    #errBanner{display:none;position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#5E2626;color:#FFF;padding:10px 12px;border-radius:10px;font-size:12px;word-break:break-all}
+    #errBanner{display:none;position:fixed;left:8px;right:8px;top:max(8px,env(safe-area-inset-top));z-index:99;background:#5E2626;color:#FFF;padding:10px 12px;border-radius:10px;font-size:12px;word-break:break-all}
   </style>
 </head>
 <body>
@@ -217,15 +219,16 @@
 <div class="mask" id="mask"><div class="box" id="box"></div></div>
 
 <script>
-window.onerror=function(msg,src,line){
+window.addEventListener("error",function(e){
+  if(!e||!e.message||e.message==="Script error.")return;
   const b=document.getElementById("errBanner");
-  if(b){b.style.display="block";b.textContent=`JS 錯誤：${msg} (行 ${line})`;}
-};
+  if(b){b.style.display="block";b.textContent=`JS 錯誤：${e.message} (行 ${e.lineno||0})`;}
+});
 (()=>{
-const APP_VERSION="1.8.2";
+const APP_VERSION="1.8.3";
 const CHANGELOG=[
-  "隱藏「個人」頁籤的共用房號顯示，畫面更乾淨",
-  "保留 Supabase 雙人雲端同步與黑金桌面圖示"
+  "收緊底部導覽列高度與安全區銜接，減少桌面捷徑留白",
+  "移除「個人」頁籤的共用房號顯示，過濾無意義 Script error"
 ];
 const SB_URL="https://mdhcekygrpaitfycnhkm.supabase.co";
 const SB_KEY="sb_publishable_ql87kRs0-gyj0gLH0Wj4dw_ZwH7ludX";
