@@ -23,59 +23,55 @@
     .btn{border:0;background:var(--primary);color:#fff;padding:8px 14px;border-radius:12px;font-weight:600;font-size:14px;cursor:pointer}
     .btn:active{transform:scale(.96)}
     .btn-soft{background:#EFE3D6;color:var(--text)}
-    .btn-danger{background:var(--danger);color:#fff}
-
-    /* 滑動卡片（紀念日左滑 / 許願池右滑） */
     .swipe-wrap{position:relative;margin-bottom:10px;border-radius:16px;overflow:hidden;background:#EFE3D6}
-    .swipe-actions-right{position:absolute;right:0;top:0;bottom:0;display:flex;z-index:1}
-    .swipe-actions-left{position:absolute;left:0;top:0;bottom:0;display:flex;z-index:1}
+    .swipe-actions-right,.swipe-actions-left{position:absolute;top:0;bottom:0;display:flex;z-index:1}
+    .swipe-actions-right{right:0}.swipe-actions-left{left:0}
     .swipe-actions-right button,.swipe-actions-left button{width:62px;border:0;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
     .act-edit{background:#B8936E}.act-del{background:var(--danger)}
     .card{position:relative;z-index:2;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;transition:transform .2s ease;touch-action:pan-y}
     .card.pinned{background:#FFF9F2;border-color:var(--primary)}
     .days{font-size:18px;font-weight:700;color:var(--dark);text-align:right}
-
-    /* 命運轉盤 */
     .wheel-wrap{position:relative;width:276px;height:276px;margin:18px auto 14px}
     .wheel-wrap canvas{width:100%;height:100%;border-radius:50%;box-shadow:0 6px 18px rgba(74,56,42,.12)}
-    .wheel-top-arrow{position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:20px solid var(--dark);z-index:6}
+    .wheel-top-arrow{position:absolute;top:-12px;left:50%;transform:translateX(-50%);border-left:11px solid transparent;border-right:11px solid transparent;border-top:20px solid var(--dark);z-index:6}
     #spin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;border:3px solid var(--primary);background:#fff;color:var(--text);font-weight:700;font-size:15px;z-index:5;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.12)}
     #spin::before{content:"";position:absolute;top:-15px;left:50%;transform:translateX(-50%);border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:13px solid var(--primary)}
 
-    /* 公園 */
-    #parkCanvas{position:relative;width:100%;height:calc(100% - var(--nav));background:url("park_bg.png.PNG") center/cover no-repeat,url("park_bg.png") center/cover no-repeat,#D5E2C3;overflow:hidden}
+    /* 公園底圖對應 park_bg.png.JPEG */
+    #parkCanvas{position:relative;width:100%;height:calc(100% - var(--nav));background:url("park_bg.png.JPEG") center/cover no-repeat,url("park_bg.png.PNG") center/cover no-repeat,#D5E2C3;overflow:hidden}
     .spot{position:absolute;cursor:pointer;z-index:3;display:flex;align-items:flex-end;justify-content:center}
     .spot span{background:rgba(255,255,255,.94);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.12)}
     #spotBoard{left:8%;top:18%;width:28%;height:22%}#spotFountain{left:31%;top:36%;width:38%;height:24%}
     #spotMirror{left:4%;bottom:13%;width:26%;height:32%}#spotTable{right:5%;bottom:12%;width:36%;height:26%}
-    .sprite{position:absolute;width:82px;transform:translate(-50%,-88%);z-index:4;pointer-events:none;text-align:center}
-    .sprite-inner{display:inline-block;transition:transform .12s ease}
-    .sprite img{width:76px;height:auto;display:block;margin:0 auto;filter:drop-shadow(0 4px 5px rgba(0,0,0,.18))}
-    .sprite.sit .sprite-inner{transform:scaleY(.86) translateY(8px)}
-    .sprite.walk .sprite-inner{animation:wobble .38s ease-in-out infinite alternate}
-    @keyframes wobble{
-      0%{transform:translateY(0) rotate(-4deg)}
-      100%{transform:translateY(-5px) rotate(4deg)}
+
+    .sprite{position:absolute;width:84px;transform:translate(-50%,-88%);z-index:4;pointer-events:none;text-align:center;transition:left .35s ease,top .35s ease}
+    .sprite.dragging{transition:none}
+    .sprite-inner{display:inline-block;position:relative}
+    .sprite img{width:76px;height:auto;display:block;margin:0 auto;filter:drop-shadow(0 6px 6px rgba(0,0,0,.2));transition:transform .16s ease}
+    .sprite-face-left .sprite-inner img{transform:scaleX(-1) rotate(2deg)}
+    .sprite-face-right .sprite-inner img{transform:scaleX(1) rotate(-2deg)}
+    .sprite.walk .sprite-inner{animation:stepStride .46s steps(2,end) infinite}
+    @keyframes stepStride{
+      0%{transform:translate(-3px,-4px) rotate(-3deg)}
+      50%{transform:translate(3px,0px) rotate(3deg)}
+      100%{transform:translate(-3px,-4px) rotate(-3deg)}
     }
-    .sprite-face-left img{transform:scaleX(-1) skewY(-2deg)}
-    .sprite-face-right img{transform:scaleX(1) skewY(2deg)}
+    .sprite.sit .sprite-inner{transform:translateY(10px) rotate(-4deg)}
+    .sprite.sit img{filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+    .sit-bubble{display:none;position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:rgba(255,251,246,.95);border:1px solid var(--border);border-radius:999px;padding:1px 7px;font-size:10px;font-weight:700;white-space:nowrap}
+    .sprite.sit .sit-bubble{display:block}
     .tag{background:rgba(255,255,255,.94);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;display:inline-block;margin-bottom:2px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+
     #joy{position:absolute;left:112px;bottom:24px;width:78px;height:78px;border-radius:50%;background:rgba(255,255,255,.45);border:2px solid #fff;z-index:8;touch-action:none}
     #knob{position:absolute;left:50%;top:50%;width:34px;height:34px;border-radius:50%;background:rgba(196,154,116,.92);transform:translate(-50%,-50%)}
-
-    /* 底部導覽放大成標準尺寸 */
     .nav{position:absolute;left:0;right:0;bottom:0;height:var(--nav);background:#FFFBF6;border-top:1px solid var(--border);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
     .nav button{flex:1;border:0;background:0;color:var(--soft);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
     .nav button .ico{font-size:22px;line-height:1}
     .nav button.active{color:var(--dark)}
-
-    /* 個人頁籤 */
     .profile-card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:18px;text-align:center;margin-bottom:14px}
     .profile-avatar{width:110px;height:140px;object-fit:contain;margin:0 auto 8px;display:block;background:#FAF3EB;border-radius:16px;padding:6px}
     .profile-row{display:flex;justify-content:space-between;padding:12px 14px;background:#fff;border:1px solid var(--border);border-radius:14px;margin-bottom:8px;font-size:14px}
     .profile-row span{color:var(--soft)}
-
-    /* 彈窗 */
     .mask{position:fixed;inset:0;background:rgba(52,38,28,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
     .mask.show{display:flex}.box{width:100%;max-width:390px;max-height:84vh;overflow-y:auto;background:#FFFDF9;border-radius:20px;padding:18px}
     .box h3{margin:0 0 12px;font-size:18px}
@@ -93,13 +89,10 @@
 </head>
 <body>
 <div id="app">
-  <!-- 1. 紀念日 -->
   <section id="p-anni" class="page active">
     <div class="hdr"><h1>紀念日</h1><button class="btn" id="addAnni">+ 新增</button></div>
     <div id="anniList"></div>
   </section>
-
-  <!-- 2. 命運轉盤 -->
   <section id="p-wheel" class="page">
     <div class="hdr"><h1>命運轉盤</h1></div>
     <div style="display:flex;gap:8px;align-items:stretch">
@@ -114,8 +107,6 @@
     <div class="card" id="wheelRes" style="justify-content:center;font-weight:700;margin-bottom:12px">點擊「開轉」看看結果</div>
     <div id="tagList" style="display:flex;flex-wrap:wrap;gap:6px"></div>
   </section>
-
-  <!-- 3. 公園 -->
   <section id="p-park" class="page page-park">
     <div id="parkCanvas">
       <div class="spot" id="spotBoard"><span>公告欄</span></div>
@@ -123,24 +114,22 @@
       <div class="spot" id="spotMirror"><span>魔術落地鏡</span></div>
       <div class="spot" id="spotTable"><span>石頭桌椅</span></div>
       <div class="sprite sit" id="partner" style="left:78%;top:72%">
+        <div class="sit-bubble">休息中</div>
         <div class="tag">貢丸</div>
         <div class="sprite-inner"><img id="partnerImg" src="boy_initial.png.PNG" alt="貢丸" /></div>
       </div>
       <div class="sprite" id="player" style="left:50%;top:64%">
+        <div class="sit-bubble">坐著休息</div>
         <div class="tag" id="pTag">我</div>
         <div class="sprite-inner"><img id="pImg" src="girl_initial.png.PNG" alt="我" /></div>
       </div>
       <div id="joy"><div id="knob"></div></div>
     </div>
   </section>
-
-  <!-- 4. 紀錄 -->
   <section id="p-logs" class="page">
     <div class="hdr"><h1>紀錄</h1></div>
     <div class="log" id="logList"></div>
   </section>
-
-  <!-- 5. 個人 -->
   <section id="p-profile" class="page">
     <div class="hdr"><h1>個人</h1><button class="btn" id="editProfileBtn">編輯</button></div>
     <div class="profile-card">
@@ -149,7 +138,6 @@
     </div>
     <div id="profileDetails"></div>
   </section>
-
   <nav class="nav">
     <button class="active" data-p="p-anni"><span class="ico">♡</span><span>紀念日</span></button>
     <button data-p="p-wheel"><span class="ico">◷</span><span>轉盤</span></button>
@@ -158,12 +146,11 @@
     <button data-p="p-profile"><span class="ico">☺</span><span>個人</span></button>
   </nav>
 </div>
-
 <div class="mask" id="mask"><div class="box" id="box"></div></div>
 
 <script>
 (()=>{
-const KEY="baozhi_v2",OUTFITS={
+const KEY="baozhi_v3",OUTFITS={
   girl:[
     ["initial","初始白背心","girl_initial.png.PNG"],["school","日本學院風","girl_school.png.PNG"],
     ["gothic","哥德風","girl_gothic.png.PNG"],["aespa","aespa 風","girl_aespa.png.PNG"],
@@ -185,17 +172,12 @@ const KEY="baozhi_v2",OUTFITS={
 };
 function dateStr(){const d=new Date();return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`}
 const def={
-  registered:false,
-  account:"",
+  registered:false,account:"",
   anni:[{id:1,title:"在一起",date:"2024-01-01",pin:true}],
-  themes:{晚餐:["拉麵","燒肉","火鍋","壽司"]},
-  cur:"晚餐",
+  themes:{晚餐:["拉麵","燒肉","火鍋","壽司"]},cur:"晚餐",
   player:{name:"Ellen",gender:"girl",birthday:"1998-07-16",outfit:"initial",x:50,y:64,sit:false,face:"right"},
   partner:{name:"貢丸",gender:"boy",outfit:"initial"},
-  wishes:{
-    me:[{id:1,text:"去福岡吃水炊鍋",done:false}],
-    partner:[{id:2,text:"買新主機",done:false}]
-  },
+  wishes:{me:[{id:1,text:"去福岡吃水炊鍋",done:false}],partner:[{id:2,text:"買新主機",done:false}]},
   logs:[`${dateStr()} 寶至已啟用`]
 };
 let st=Object.assign(structuredClone(def),JSON.parse(localStorage.getItem(KEY)||"{}"));
@@ -207,7 +189,6 @@ const openM=(h,locked=false)=>{box.innerHTML=h;mask.classList.add("show");mask.d
 const closeM=()=>{if(mask.dataset.lock==="1")return;mask.classList.remove("show")};
 mask.onclick=e=>{if(e.target===mask)closeM()};
 
-// 底部導覽切換
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".nav button,.page").forEach(x=>x.classList.remove("active"));
   b.classList.add("active");document.getElementById(b.dataset.p).classList.add("active");
@@ -215,44 +196,29 @@ document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{
   if(b.dataset.p==="p-profile")renderProfile();
 });
 
-// 註冊帳號（填寫帳號、名稱、生日、性別）
 function openRegister(){
-  openM(`
-    <h3>註冊「寶至」帳號</h3>
-    <label style="font-size:12px;color:var(--soft)">帳號</label>
-    <input id="rAcc" placeholder="例如：ellen1998" />
-    <label style="font-size:12px;color:var(--soft)">名稱（顯示於公園角色）</label>
-    <input id="rName" placeholder="例如：Ellen" />
-    <label style="font-size:12px;color:var(--soft)">生日</label>
-    <input id="rBirth" type="date" value="1998-07-16" />
+  openM(`<h3>註冊「寶至」帳號</h3>
+    <label style="font-size:12px;color:var(--soft)">帳號</label><input id="rAcc" placeholder="例如：ellen1998">
+    <label style="font-size:12px;color:var(--soft)">名稱</label><input id="rName" placeholder="例如：Ellen">
+    <label style="font-size:12px;color:var(--soft)">生日</label><input id="rBirth" type="date" value="1998-07-16">
     <label style="font-size:12px;color:var(--soft)">性別（同步公園角色性別）</label>
     <select id="rGender"><option value="girl">女生</option><option value="boy">男生</option></select>
-    <button class="btn" id="rSave" style="width:100%">完成註冊</button>
-  `,true);
+    <button class="btn" id="rSave" style="width:100%">完成註冊</button>`,true);
   document.getElementById("rSave").onclick=()=>{
-    const acc=document.getElementById("rAcc").value.trim(),
-          name=document.getElementById("rName").value.trim(),
-          birth=document.getElementById("rBirth").value,
-          gender=document.getElementById("rGender").value;
+    const acc=document.getElementById("rAcc").value.trim(),name=document.getElementById("rName").value.trim(),birth=document.getElementById("rBirth").value,gender=document.getElementById("rGender").value;
     if(!acc||!name||!birth)return alert("請填寫完整資訊");
     st.registered=true;st.account=acc;st.player.name=name;st.player.birthday=birth;st.player.gender=gender;st.player.outfit="initial";
     mask.dataset.lock="";addLog(name,"註冊了寶至帳號");renderP();renderProfile();closeM();
   };
 }
 
-// 1. 紀念日（左滑編輯與刪除）
 function renderAnni(){
   const wrap=document.getElementById("anniList");wrap.innerHTML="";
   const t=new Date();t.setHours(0,0,0,0);
   [...st.anni].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)).forEach(a=>{
     const d=Math.max(0,Math.floor((t-new Date(a.date+"T00:00:00"))/864e5));
     const sw=document.createElement("div");sw.className="swipe-wrap";
-    sw.innerHTML=`
-      <div class="swipe-actions-right"><button class="act-edit">編輯</button><button class="act-del">刪除</button></div>
-      <div class="card ${a.pin?"pinned":""}">
-        <div><b>${a.pin?"📌 ":""}${esc(a.title)}</b><div style="font-size:12px;color:var(--soft)">${a.date}</div></div>
-        <div class="days">第 ${d} 天</div>
-      </div>`;
+    sw.innerHTML=`<div class="swipe-actions-right"><button class="act-edit">編輯</button><button class="act-del">刪除</button></div><div class="card ${a.pin?"pinned":""}"><div><b>${a.pin?"📌 ":""}${esc(a.title)}</b><div style="font-size:12px;color:var(--soft)">${a.date}</div></div><div class="days">第 ${d} 天</div></div>`;
     const card=sw.querySelector(".card");let sx=0,dx=0,swiping=false;
     card.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;swiping=true},{passive:true});
     card.addEventListener("touchmove",e=>{if(!swiping)return;dx=Math.max(-124,Math.min(0,e.touches[0].clientX-sx));card.style.transform=`translateX(${dx}px)`},{passive:true});
@@ -263,11 +229,7 @@ function renderAnni(){
   });
 }
 function openAnniModal(edit){
-  openM(`<h3>${edit?"編輯紀念日":"新增紀念日"}</h3>
-    <input id="at" placeholder="名稱" value="${edit?esc(edit.title):""}">
-    <input id="ad" type="date" value="${edit?edit.date:new Date().toISOString().slice(0,10)}">
-    <label style="display:flex;align-items:center;gap:6px;margin-bottom:12px"><input id="ap" type="checkbox" style="width:auto;margin:0" ${edit&&edit.pin?"checked":""}> 置頂</label>
-    <div style="text-align:right;display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-soft" id="ac">取消</button><button class="btn" id="as">儲存</button></div>`);
+  openM(`<h3>${edit?"編輯紀念日":"新增紀念日"}</h3><input id="at" value="${edit?esc(edit.title):""}"><input id="ad" type="date" value="${edit?edit.date:new Date().toISOString().slice(0,10)}"><label style="display:flex;align-items:center;gap:6px;margin-bottom:12px"><input id="ap" type="checkbox" style="width:auto;margin:0" ${edit&&edit.pin?"checked":""}> 置頂</label><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-soft" id="ac">取消</button><button class="btn" id="as">儲存</button></div>`);
   document.getElementById("ac").onclick=closeM;
   document.getElementById("as").onclick=()=>{
     const title=document.getElementById("at").value.trim(),date=document.getElementById("ad").value,pin=document.getElementById("ap").checked;
@@ -279,7 +241,6 @@ function openAnniModal(edit){
 }
 document.getElementById("addAnni").onclick=()=>openAnniModal(null);
 
-// 2. 命運轉盤（含上方與中心箭頭）
 const sel=document.getElementById("themeSel"),ctx=document.getElementById("wheel").getContext("2d");
 let ang=0,spin=false;const cols=["#E8C6B0","#D9B39E","#EAD8C8","#C8A98E","#C8D5BF","#DEC1C1"];
 function renderW(){
@@ -289,43 +250,26 @@ function renderW(){
   document.querySelectorAll("#tagList b").forEach(b=>b.onclick=()=>{items.splice(+b.dataset.i,1);save();renderW()});
   drawW();
 }
-sel.onchange=()=>{
-  if(sel.value==="__NEW__"){const n=prompt("新主題名稱");if(n){st.themes[n]=st.themes[n]||[];st.cur=n;save()}}
-  else{st.cur=sel.value;save()}renderW();
-};
+sel.onchange=()=>{if(sel.value==="__NEW__"){const n=prompt("新主題名稱");if(n){st.themes[n]=st.themes[n]||[];st.cur=n;save()}}else{st.cur=sel.value;save()}renderW()};
 document.getElementById("batchBtn").onclick=()=>{
-  openM(`<h3>批次新增</h3><textarea id="bt" rows="5" placeholder="每行一個項目"></textarea><div style="text-align:right"><button class="btn" id="bs">加入</button></div>`);
+  openM(`<h3>批次新增</h3><textarea id="bt" rows="5"></textarea><div style="text-align:right"><button class="btn" id="bs">加入</button></div>`);
   document.getElementById("bs").onclick=()=>{const lines=document.getElementById("bt").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);st.themes[st.cur].push(...lines);save();renderW();closeM()};
 };
 function drawW(){
   const items=st.themes[st.cur]||[];ctx.clearRect(0,0,552,552);
-  if(!items.length){ctx.fillStyle="#EFE3D6";ctx.beginPath();ctx.arc(276,276,260,0,Math.PI*2);ctx.fill();return}
-  const arc=Math.PI*2/items.length;
-  items.forEach((l,i)=>{
-    const s=ang+i*arc,e=s+arc;ctx.beginPath();ctx.moveTo(276,276);ctx.arc(276,276,260,s,e);ctx.closePath();
-    ctx.fillStyle=cols[i%cols.length];ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.stroke();
-    ctx.save();ctx.translate(276,276);ctx.rotate(s+arc/2);ctx.textAlign="right";ctx.fillStyle="#4A382A";ctx.font="bold 24px sans-serif";ctx.fillText(l.slice(0,8),228,8);ctx.restore();
-  });
+  if(!items.length)return;const arc=Math.PI*2/items.length;
+  items.forEach((l,i)=>{const s=ang+i*arc,e=s+arc;ctx.beginPath();ctx.moveTo(276,276);ctx.arc(276,276,260,s,e);ctx.closePath();ctx.fillStyle=cols[i%cols.length];ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.stroke();ctx.save();ctx.translate(276,276);ctx.rotate(s+arc/2);ctx.textAlign="right";ctx.fillStyle="#4A382A";ctx.font="bold 24px sans-serif";ctx.fillText(l.slice(0,8),228,8);ctx.restore()});
 }
 document.getElementById("spin").onclick=()=>{
   const items=st.themes[st.cur]||[];if(spin||!items.length)return;spin=true;
   const s0=ang,ex=Math.PI*2*(5+Math.random()*4),t0=performance.now();
-  const step=n=>{
-    const t=Math.min(1,(n-t0)/2800);ang=s0+ex*(1-Math.pow(1-t,3));drawW();
-    if(t<1)requestAnimationFrame(step);
-    else{spin=false;const arc=Math.PI*2/items.length,p=((1.5*Math.PI-ang)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);document.getElementById("wheelRes").textContent="結果："+items[Math.floor(p/arc)%items.length]}
-  };requestAnimationFrame(step);
+  const step=n=>{const t=Math.min(1,(n-t0)/2800);ang=s0+ex*(1-Math.pow(1-t,3));drawW();if(t<1)requestAnimationFrame(step);else{spin=false;const arc=Math.PI*2/items.length,p=((1.5*Math.PI-ang)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);document.getElementById("wheelRes").textContent="結果："+items[Math.floor(p/arc)%items.length]}};requestAnimationFrame(step);
 };
 
-// 3. 公園角色渲染、斜側面、自然晃動與換裝
-function outfitSrc(gender,outfitId){
-  const list=OUTFITS[gender]||OUTFITS.girl;
-  return (list.find(o=>o[0]===outfitId)||list[0])[2];
-}
+function outfitSrc(gender,outfitId){const list=OUTFITS[gender]||OUTFITS.girl;return (list.find(o=>o[0]===outfitId)||list[0])[2]}
 function renderP(){
   const p=st.player,el=document.getElementById("player");
-  const img=document.getElementById("pImg");
-  img.src=outfitSrc(p.gender,p.outfit);
+  document.getElementById("pImg").src=outfitSrc(p.gender,p.outfit);
   document.getElementById("pTag").textContent=p.name||"我";
   el.style.left=p.x+"%";el.style.top=p.y+"%";
   el.classList.toggle("sit",!!p.sit);
@@ -333,138 +277,74 @@ function renderP(){
   el.classList.toggle("sprite-face-right",p.face!=="left");
 }
 document.getElementById("spotMirror").onclick=()=>{
-  let o=st.player.outfit;
-  const g=st.player.gender,list=OUTFITS[g]||OUTFITS.girl;
+  let o=st.player.outfit;const g=st.player.gender,list=OUTFITS[g]||OUTFITS.girl;
   const draw=()=>{
-    openM(`<h3>魔術落地鏡換裝</h3>
-      <div style="font-size:12px;color:var(--soft);margin-bottom:6px">目前性別：${g==="girl"?"女生":"男生"}（如需變更性別請到「個人」頁籤編輯）</div>
-      <div class="grid">${list.map(x=>`<div class="item ${x[0]===o?"sel":""}" data-o="${x[0]}"><img src="${x[2]}" alt="${x[1]}"><span>${x[1]}</span></div>`).join("")}</div>
-      <div style="text-align:right;margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-soft" id="pc">取消</button><button class="btn" id="ps">穿上並離開</button></div>`);
+    openM(`<h3>魔術落地鏡換裝</h3><div class="grid">${list.map(x=>`<div class="item ${x[0]===o?"sel":""}" data-o="${x[0]}"><img src="${x[2]}" alt="${x[1]}"><span>${x[1]}</span></div>`).join("")}</div><div style="text-align:right;margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-soft" id="pc">取消</button><button class="btn" id="ps">穿上並離開</button></div>`);
     box.querySelectorAll(".item").forEach(c=>c.onclick=()=>{o=c.dataset.o;draw()});
     document.getElementById("pc").onclick=closeM;
     document.getElementById("ps").onclick=()=>{st.player.outfit=o;save();renderP();renderProfile();closeM()};
   };draw();
 };
-document.getElementById("spotTable").onclick=()=>{st.player.sit=!st.player.sit;if(st.player.sit){st.player.x=64;st.player.y=78}save();renderP()};
-document.getElementById("spotBoard").onclick=()=>{openM(`<h3>公園公告欄</h3><p style="font-size:14px;line-height:1.6">已更新：註冊資料、個人頁籤、許願池右滑編輯/刪除與打勾完成、雙方紀錄格式、轉盤指針與自然走路晃動。</p><div style="text-align:right"><button class="btn" id="bc">關閉</button></div>`);document.getElementById("bc").onclick=closeM};
-
-// 許願池（雙頁籤＋右滑編輯刪除＋打勾劃掉）
+document.getElementById("spotTable").onclick=()=>{
+  st.player.sit=!st.player.sit;
+  if(st.player.sit){st.player.x=64;st.player.y=76;st.player.face="right"}
+  save();renderP();
+};
+document.getElementById("spotBoard").onclick=()=>{openM(`<h3>公告欄</h3><p>已對齊 park_bg.png.JPEG 與步態行走／石頭椅坐姿效果。</p><div style="text-align:right"><button class="btn" id="bc">關閉</button></div>`);document.getElementById("bc").onclick=closeM};
 document.getElementById("spotFountain").onclick=()=>{
   let tab="me";
   const drawW=()=>{
-    const list=st.wishes[tab]||[];
-    const whoLabel=tab==="me"?st.player.name:st.partner.name;
-    openM(`<h3>許願池</h3>
-      <div class="wish-tabs">
-        <button class="btn ${tab==="me"?"":"btn-soft"}" id="wtMe" style="flex:1">我的許願池</button>
-        <button class="btn ${tab==="partner"?"":"btn-soft"}" id="wtP" style="flex:1">${esc(st.partner.name)}的許願池</button>
-      </div>
-      <div style="display:flex;gap:6px;margin-bottom:10px">
-        <input id="wi" placeholder="寫下新願望..." style="margin:0;flex:1">
-        <button class="btn" id="wa">許願</button>
-      </div>
-      <div id="wListBox"></div>
-      <div style="text-align:right;margin-top:8px"><button class="btn btn-soft" id="wc">關閉</button></div>`);
-    document.getElementById("wtMe").onclick=()=>{tab="me";drawW()};
-    document.getElementById("wtP").onclick=()=>{tab="partner";drawW()};
-    document.getElementById("wc").onclick=closeM;
-    document.getElementById("wa").onclick=()=>{
-      const v=document.getElementById("wi").value.trim();if(!v)return;
-      st.wishes[tab].push({id:Date.now(),text:v,done:false});
-      addLog(whoLabel,`許願了：${v}`);drawW();
-    };
+    const list=st.wishes[tab]||[],whoLabel=tab==="me"?st.player.name:st.partner.name;
+    openM(`<h3>許願池</h3><div class="wish-tabs"><button class="btn ${tab==="me"?"":"btn-soft"}" id="wtMe" style="flex:1">我的許願池</button><button class="btn ${tab==="partner"?"":"btn-soft"}" id="wtP" style="flex:1">${esc(st.partner.name)}的許願池</button></div><div style="display:flex;gap:6px;margin-bottom:10px"><input id="wi" placeholder="寫下新願望..." style="margin:0;flex:1"><button class="btn" id="wa">許願</button></div><div id="wListBox"></div><div style="text-align:right;margin-top:8px"><button class="btn btn-soft" id="wc">關閉</button></div>`);
+    document.getElementById("wtMe").onclick=()=>{tab="me";drawW()};document.getElementById("wtP").onclick=()=>{tab="partner";drawW()};document.getElementById("wc").onclick=closeM;
+    document.getElementById("wa").onclick=()=>{const v=document.getElementById("wi").value.trim();if(!v)return;st.wishes[tab].push({id:Date.now(),text:v,done:false});addLog(whoLabel,`許願了：${v}`);drawW()};
     const boxEl=document.getElementById("wListBox");
     list.forEach((w,i)=>{
       const sw=document.createElement("div");sw.className="swipe-wrap";
-      sw.innerHTML=`
-        <div class="swipe-actions-left"><button class="act-edit">編輯</button><button class="act-del">刪除</button></div>
-        <div class="card" style="padding:10px 12px">
-          <div class="wish-row">
-            <input type="checkbox" ${w.done?"checked":""}>
-            <span class="wish-text ${w.done?"done":""}">${esc(w.text)}</span>
-          </div>
-        </div>`;
+      sw.innerHTML=`<div class="swipe-actions-left"><button class="act-edit">編輯</button><button class="act-del">刪除</button></div><div class="card" style="padding:10px 12px"><div class="wish-row"><input type="checkbox" ${w.done?"checked":""}><span class="wish-text ${w.done?"done":""}">${esc(w.text)}</span></div></div>`;
       const card=sw.querySelector(".card");let sx=0,dx=0,swiping=false;
       card.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;swiping=true},{passive:true});
       card.addEventListener("touchmove",e=>{if(!swiping)return;dx=Math.max(0,Math.min(124,e.touches[0].clientX-sx));card.style.transform=`translateX(${dx}px)`},{passive:true});
       card.addEventListener("touchend",()=>{swiping=false;card.style.transform=dx>45?"translateX(124px)":"translateX(0)"});
-      sw.querySelector('input[type=checkbox]').onchange=e=>{
-        w.done=e.target.checked;save();
-        addLog(whoLabel,`${w.done?"達成了願望":"重開了願望"}：${w.text}`);drawW();
-      };
-      sw.querySelector(".act-edit").onclick=()=>{
-        const nv=prompt("修改願望",w.text);
-        if(nv&&nv.trim()){w.text=nv.trim();addLog(whoLabel,`修改了願望：${w.text}`);drawW()}
-      };
-      sw.querySelector(".act-del").onclick=()=>{
-        st.wishes[tab].splice(i,1);addLog(whoLabel,`刪除了願望：${w.text}`);drawW();
-      };
+      sw.querySelector('input[type=checkbox]').onchange=e=>{w.done=e.target.checked;save();addLog(whoLabel,`${w.done?"達成了願望":"重開了願望"}：${w.text}`);drawW()};
+      sw.querySelector(".act-edit").onclick=()=>{const nv=prompt("修改願望",w.text);if(nv&&nv.trim()){w.text=nv.trim();addLog(whoLabel,`修改了願望：${w.text}`);drawW()}};
+      sw.querySelector(".act-del").onclick=()=>{st.wishes[tab].splice(i,1);addLog(whoLabel,`刪除了願望：${w.text}`);drawW()};
       boxEl.appendChild(sw);
     });
   };drawW();
 };
 
-// 虛擬搖桿（含自然晃動與斜側面翻轉）
 const joy=document.getElementById("joy"),knob=document.getElementById("knob"),playerEl=document.getElementById("player");
 let jA=false,vec={x:0,y:0};
-const upd=(x,y)=>{
-  const r=joy.getBoundingClientRect(),m=r.width/2-14;
-  let dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2),d=Math.hypot(dx,dy);
-  if(d>m){dx=dx/d*m;dy=dy/d*m}
-  knob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;
-  vec={x:dx/m,y:dy/m};
-};
-joy.onpointerdown=e=>{jA=true;joy.setPointerCapture(e.pointerId);upd(e.clientX,e.clientY)};
+const upd=(x,y)=>{const r=joy.getBoundingClientRect(),m=r.width/2-14;let dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2),d=Math.hypot(dx,dy);if(d>m){dx=dx/d*m;dy=dy/d*m}knob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;vec={x:dx/m,y:dy/m}};
+joy.onpointerdown=e=>{jA=true;playerEl.classList.add("dragging");joy.setPointerCapture(e.pointerId);upd(e.clientX,e.clientY)};
 joy.onpointermove=e=>{if(jA)upd(e.clientX,e.clientY)};
-joy.onpointerup=joy.onpointercancel=()=>{jA=false;vec={x:0,y:0};knob.style.transform="translate(-50%,-50%)";playerEl.classList.remove("walk")};
+joy.onpointerup=joy.onpointercancel=()=>{jA=false;vec={x:0,y:0};knob.style.transform="translate(-50%,-50%)";playerEl.classList.remove("walk","dragging")};
 (function loop(){
   if(jA&&(Math.abs(vec.x)>.08||Math.abs(vec.y)>.08)){
     st.player.sit=false;
-    if(vec.x<-0.12)st.player.face="left";
-    else if(vec.x>0.12)st.player.face="right";
-    st.player.x=Math.max(8,Math.min(92,st.player.x+vec.x*.7));
-    st.player.y=Math.max(18,Math.min(90,st.player.y+vec.y*.7));
-    playerEl.classList.add("walk");
-    renderP();
-  }else{
-    playerEl.classList.remove("walk");
-  }
+    if(vec.x<-0.12)st.player.face="left";else if(vec.x>0.12)st.player.face="right";
+    st.player.x=Math.max(8,Math.min(92,st.player.x+vec.x*.75));
+    st.player.y=Math.max(18,Math.min(90,st.player.y+vec.y*.75));
+    playerEl.classList.add("walk");renderP();
+  }else{playerEl.classList.remove("walk")}
   requestAnimationFrame(loop);
 })();
 
-// 4. 紀錄
-function renderLogs(){
-  document.getElementById("logList").innerHTML=st.logs.map(x=>`<div>${esc(x)}</div>`).join("");
-}
-
-// 5. 個人頁籤
+function renderLogs(){document.getElementById("logList").innerHTML=st.logs.map(x=>`<div>${esc(x)}</div>`).join("")}
 function renderProfile(){
   const p=st.player;
   document.getElementById("profImg").src=outfitSrc(p.gender,p.outfit);
   const outfitName=((OUTFITS[p.gender]||OUTFITS.girl).find(o=>o[0]===p.outfit)||["","初始白背心"])[1];
-  document.getElementById("profileDetails").innerHTML=`
-    <div class="profile-row"><span>帳號</span><b>${esc(st.account||"未設定")}</b></div>
-    <div class="profile-row"><span>名稱</span><b>${esc(p.name)}</b></div>
-    <div class="profile-row"><span>目前穿搭</span><b>${esc(outfitName)}</b></div>
-    <div class="profile-row"><span>性別</span><b>${p.gender==="girl"?"女生":"男生"}</b></div>
-    <div class="profile-row"><span>生日</span><b>${esc(p.birthday||"未設定")}</b></div>`;
+  document.getElementById("profileDetails").innerHTML=`<div class="profile-row"><span>帳號</span><b>${esc(st.account||"未設定")}</b></div><div class="profile-row"><span>名稱</span><b>${esc(p.name)}</b></div><div class="profile-row"><span>目前穿搭</span><b>${esc(outfitName)}</b></div><div class="profile-row"><span>性別</span><b>${p.gender==="girl"?"女生":"男生"}</b></div><div class="profile-row"><span>生日</span><b>${esc(p.birthday||"未設定")}</b></div>`;
 }
 document.getElementById("editProfileBtn").onclick=()=>{
   const p=st.player;
-  openM(`<h3>編輯個人資料</h3>
-    <label style="font-size:12px;color:var(--soft)">名稱</label><input id="epName" value="${esc(p.name)}">
-    <label style="font-size:12px;color:var(--soft)">性別（同步公園角色性別）</label>
-    <select id="epGender"><option value="girl" ${p.gender==="girl"?"selected":""}>女生</option><option value="boy" ${p.gender==="boy"?"selected":""}>男生</option></select>
-    <label style="font-size:12px;color:var(--soft)">生日</label><input id="epBirth" type="date" value="${esc(p.birthday||"1998-07-16")}">
-    <div style="text-align:right;display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-soft" id="epC">取消</button><button class="btn" id="epS">儲存</button></div>`);
+  openM(`<h3>編輯個人資料</h3><label style="font-size:12px;color:var(--soft)">名稱</label><input id="epName" value="${esc(p.name)}"><label style="font-size:12px;color:var(--soft)">性別（同步公園角色性別）</label><select id="epGender"><option value="girl" ${p.gender==="girl"?"selected":""}>女生</option><option value="boy" ${p.gender==="boy"?"selected":""}>男生</option></select><label style="font-size:12px;color:var(--soft)">生日</label><input id="epBirth" type="date" value="${esc(p.birthday||"1998-07-16")}"><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-soft" id="epC">取消</button><button class="btn" id="epS">儲存</button></div>`);
   document.getElementById("epC").onclick=closeM;
   document.getElementById("epS").onclick=()=>{
-    const name=document.getElementById("epName").value.trim()||p.name;
-    const gender=document.getElementById("epGender").value;
-    const birth=document.getElementById("epBirth").value;
-    const changedGender=gender!==p.gender;
-    p.name=name;p.gender=gender;p.birthday=birth;
-    if(changedGender)p.outfit="initial";
+    const name=document.getElementById("epName").value.trim()||p.name,gender=document.getElementById("epGender").value,birth=document.getElementById("epBirth").value,changed=gender!==p.gender;
+    p.name=name;p.gender=gender;p.birthday=birth;if(changed)p.outfit="initial";
     save();renderP();renderProfile();closeM();
   };
 };
